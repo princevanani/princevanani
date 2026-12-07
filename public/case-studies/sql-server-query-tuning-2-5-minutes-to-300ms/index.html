@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SQL Server Query Tuning: 2.5 Min to 300 ms | Prince Vanani</title>
+<meta name="description" content="rewrote predicates to be SARGable, removed scalar UDFs from WHERE clauses, indexed temp tables and eliminated redundant subqueries, taking a live ERP…" />
+<link rel="canonical" href="https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+<meta name="author" content="Prince Vanani" />
+<meta name="keywords" content="Prince Vanani, database developer, database developer India, database developer Ahmedabad, ERP database developer, SQL Server developer, ERP systems architect, stored procedure optimization, SQL Server performance tuning, FIFO costing SQL Server, intercompany accounting ERP, SQL Server Database Mirroring, ERP developer Ahmedabad, T-SQL developer India" />
+<meta name="theme-color" content="#0b1220" />
+<link rel="alternate" hreflang="en-IN" href="https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/" />
+<link rel="alternate" hreflang="x-default" href="https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/" />
+<link rel="me" href="https://github.com/princevanani" />
+<link rel="me" href="https://www.linkedin.com/in/princevanani/" />
+<link rel="alternate" type="text/markdown" href="https://princevanani.github.io/princevanani/llms.txt" title="llms.txt" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Prince Vanani — Database Developer | SQL Server &amp; ERP Portfolio" />
+<meta property="og:title" content="SQL Server Query Tuning: 2.5 Min to 300 ms | Prince Vanani" />
+<meta property="og:description" content="rewrote predicates to be SARGable, removed scalar UDFs from WHERE clauses, indexed temp tables and eliminated redundant subqueries, taking a live ERP…" />
+<meta property="og:url" content="https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/" />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:image" content="https://princevanani.github.io/princevanani/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Prince Vanani — Database Developer &amp; ERP Systems Architect" />
+<meta property="article:author" content="https://www.linkedin.com/in/princevanani/" />
+<meta property="article:modified_time" content="2026-12-07" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="SQL Server Query Tuning: 2.5 Min to 300 ms | Prince Vanani" />
+<meta name="twitter:description" content="rewrote predicates to be SARGable, removed scalar UDFs from WHERE clauses, indexed temp tables and eliminated redundant subqueries, taking a live ERP…" />
+<meta name="twitter:image" content="https://princevanani.github.io/princevanani/og-image.png" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://princevanani.github.io/princevanani/#person","name":"Prince Vanani","alternateName":["Vanani Prince","Prince Vanani Database Developer","Prince Vanani SQL Developer"],"url":"https://princevanani.github.io/princevanani/","image":"https://princevanani.github.io/princevanani/og-image.png","jobTitle":"Database Developer & ERP Systems Architect","description":"Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He designs, fixes and tunes high-volume ERP databases on Microsoft SQL Server: stored procedure and query optimization, FIFO inventory costing, multi-company (intercompany) accounting, receivables reconciliation and SQL Server Database Mirroring. In production he has cut a nightly inventory-sync stored procedure from 3 hours 50 minutes to 9–18 minutes and a live ERP query from 2.5 minutes to 300 ms, and corrected an 8-year inventory stock and valuation mismatch. He also builds backend APIs in Python, FastAPI and Node.js. For clients of Safal Infosoft he developed customized ERP systems (all modules for Ecoplast, a trading ERP for AAA Hydraulics) and fixed costing and reconciliation problems at Narayan Powertech and others.","email":"mailto:vananiprince820@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Ahmedabad","addressRegion":"Gujarat","addressCountry":"IN"},"sameAs":["https://github.com/princevanani","https://www.linkedin.com/in/princevanani/"],"alumniOf":{"@type":"CollegeOrUniversity","name":"L.J. Institute of Engineering and Technology","address":{"@type":"PostalAddress","addressLocality":"Ahmedabad","addressCountry":"IN"}},"worksFor":{"@type":"Organization","name":"Axone Infotech","address":{"@type":"PostalAddress","addressLocality":"Surat","addressRegion":"Gujarat","addressCountry":"IN"}},"knowsAbout":["Database development","Database design","Microsoft SQL Server","T-SQL","Stored procedure optimization","SQL query performance tuning","Execution plan analysis","Database indexing","SQL Server Database Mirroring","ERP database design","FIFO inventory costing","Intercompany accounting","Accounts receivable reconciliation","Manufacturing ERP","Customized ERP development","Roll packing ERP","Inventory costing","Production reporting systems","Production flow digitalization","Configurable ERP architecture","Industrial IoT data logging","Dairy production reporting","REST API development"],"hasOccupation":{"@type":"Occupation","name":"Database Developer","description":"Database Development | SQL Server Performance Tuning | ERP Database Design | FIFO & Intercompany Accounting | Backend Systems","skills":"MS SQL Server, T-SQL, MongoDB, Execution plan analysis, Indexing, SARGable predicates, Temp-table indexing, Set-based rewrites, Parameter sniffing, Blocking, Stored Procedures, Dynamic SQL, Window functions, Transactions, TRY/CATCH error handling, SQL Server Database Mirroring, Disaster recovery, OpenLogic ERP (DataNote, FormEzy), EasyBooks, FIFO costing, Intercompany accounting, Receivables reconciliation, GST ledgers, Plastic-film roll-packing ERP, electrical/electronic components costing, trading ERP, dairy production reporting; production-flow digitalization, Python, FastAPI, Node.js, ASP.NET Core, Entity Framework, React.js, TypeScript, JavaScript, HTML, CSS, SSMS, Git, Postman, Selenium, ThingWorx","occupationLocation":{"@type":"Country","name":"India"}}},{"@type":"WebSite","@id":"https://princevanani.github.io/princevanani/#website","url":"https://princevanani.github.io/princevanani/","name":"Prince Vanani — Database Developer | SQL Server & ERP Portfolio","description":"Prince Vanani, database developer in Ahmedabad, India. SQL Server ERP work: 3h50m sync to 9–18 min, 2.5 min query to 300 ms, FIFO and costing fixes.","inLanguage":"en-IN","publisher":{"@id":"https://princevanani.github.io/princevanani/#person"}},{"@type":"TechArticle","@id":"https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/#article","headline":"Tuning a Live SQL Server ERP Query from 2.5 Minutes to 300 ms: SARGable Predicates and Scalar UDF Removal","description":"rewrote predicates to be SARGable, removed scalar UDFs from WHERE clauses, indexed temp tables and eliminated redundant subqueries, taking a live ERP…","url":"https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/","mainEntityOfPage":"https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/","inLanguage":"en-IN","dateModified":"2026-12-07","proficiencyLevel":"Expert","author":{"@id":"https://princevanani.github.io/princevanani/#person"},"publisher":{"@id":"https://princevanani.github.io/princevanani/#person"},"image":"https://princevanani.github.io/princevanani/og-image.png","about":["Database Performance","Enterprise SQL Server Production","Enterprise ERP (production SQL Server)","Microsoft SQL Server"],"keywords":"SQL Server, T-SQL, SARGable predicates, Execution plans, Temp-table indexing, Database Performance","isPartOf":{"@id":"https://princevanani.github.io/princevanani/#website"},"temporalCoverage":"2026-08/2026-12","sourceOrganization":{"@type":"Organization","name":"Axone Infotech"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://princevanani.github.io/princevanani/"},{"@type":"ListItem","position":2,"name":"Case studies","item":"https://princevanani.github.io/princevanani/#case-studies"},{"@type":"ListItem","position":3,"name":"Tuning a Live SQL Server ERP Query from 2.5 Minutes to 300 ms: SARGable Predicates and Scalar UDF Removal","item":"https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/"}]}]}</script>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1220;color:#e5e9f0}a{color:#7cc4ff}main{max-width:860px;margin:0 auto;padding:32px 20px 64px}h1{font-size:2rem;line-height:1.25;margin:.4em 0}h2{margin-top:2em;border-bottom:1px solid #243049;padding-bottom:.3em}nav.crumbs{font-size:.9rem;color:#9aa7bd}.tldr{background:#111b30;border-left:4px solid #3aa0ff;padding:14px 18px;border-radius:6px}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #243049;padding:8px 10px;text-align:left;vertical-align:top}th{background:#111b30}pre{background:#060a13;border:1px solid #243049;border-radius:6px;padding:14px;overflow:auto;font-size:.85rem}code{font-family:ui-monospace,Menlo,Consolas,monospace}footer{margin-top:3em;color:#9aa7bd;font-size:.9rem}nav.site{font-size:.9rem;color:#9aa7bd;margin-bottom:1rem}dl.facts dt{font-weight:600;margin-top:.8em}dl.facts dd{margin:0}</style>
+</head>
+<body>
+<main>
+<nav class="site" aria-label="Site"><a href="/">Home</a> · <a href="/about/">About</a> · <a href="/#case-studies">Case studies</a> · <a href="/#projects">Projects</a> · <a href="https://github.com/princevanani" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/princevanani/" rel="me">LinkedIn</a></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#case-studies">Case studies</a> › ERP-CASE-02</nav>
+<article>
+<h1>Tuning a Live SQL Server ERP Query from 2.5 Minutes to 300 ms: SARGable Predicates and Scalar UDF Removal</h1>
+<p><em>ERP-CASE-02 · Database Performance · Enterprise SQL Server Production · by <a href="/about/">Prince Vanani</a>, Database Developer &amp; ERP Systems Architect</em></p>
+<p><strong>Delivered at:</strong> Axone Infotech · Aug 2026 – Present</p>
+<h2>How do you speed up a slow SQL Server query that scans multi-million-row tables and calls scalar functions?</h2>
+<p class="tldr"><strong>Short answer:</strong> Prince Vanani rewrote predicates to be SARGable, removed scalar UDFs from WHERE clauses, indexed temp tables and eliminated redundant subqueries, taking a live ERP query from 2.5 minutes to 300 ms (about 500x faster) without changing base table schemas.</p>
+<p><strong>Industry:</strong> Enterprise ERP (production SQL Server) · <strong>Techniques:</strong> SQL Server, T-SQL, SARGable predicates, Execution plans, Temp-table indexing</p>
+<h2>Problem</h2><p>Critical ERP reporting and transactional stored procedures, including a live query that took 2.5 minutes, suffered from heavy blocking, parameter sniffing and redundant table scans on multi-million-row tables.</p>
+<h2>Root cause</h2><p>Non-SARGable predicates, scalar UDFs in WHERE clauses, unindexed temp tables, and repeated joins against large transaction tables.</p>
+<h2>Solution</h2><p>Restructured queries with SARGable predicates, added clustered and non-clustered indexes on temp tables, and removed redundant subqueries without touching base schemas.</p>
+<h2>Business impact</h2><p>Sub-second ERP screen loads (300 ms) instead of a 2.5-minute wait.</p>
+<h2>Before vs after</h2>
+<table><thead><tr><th>Step</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Live ERP Query</td><td>2.5 minutes (Table Scan + Scalar UDF)</td><td>300 milliseconds (Index Seek)</td></tr>
+</tbody></table>
+<h2>Sanitized SQL pattern</h2>
+<pre><code class="language-sql">-- Replacing scalar UDF + non-SARGable filter with SARGable range + #Temp index
+CREATE INDEX IX_TempSales_DateParty ON #SalesFiltered (TxnDate, PartyId) INCLUDE (NetAmt);
+SELECT PartyId, SUM(NetAmt) AS TotalSales
+FROM #SalesFiltered
+WHERE TxnDate &gt;= @StartDate AND TxnDate &lt; DATEADD(DAY, 1, @EndDate)
+GROUP BY PartyId;</code></pre>
+</article>
+<aside><h2>More case studies</h2><ul>
+<li><a href="/case-studies/erp-inventory-sync-3h50m-to-9-minutes-sql-server/">Cutting a Nightly ERP Inventory Sync from 3h50m to 9–18 Minutes in SQL Server</a></li>
+<li><a href="/case-studies/sql-server-database-mirroring-high-availability-erp/">Implementing SQL Server Database Mirroring for High Availability and Disaster Recovery on a Production ERP</a></li>
+<li><a href="/case-studies/roll-packing-erp-missing-roll-detection-rollback/">Roll-Packing ERP for a Plastic-Film Manufacturer: Detecting Missing Rolls and Making Edits and Rollbacks Safe</a></li>
+<li><a href="/case-studies/erp-intercompany-stock-billing-taxation-sql-server/">Intercompany Stock, Billing and Tax in an ERP: Supplier Invoice in Company A, Payment from Company B</a></li>
+<li><a href="/case-studies/erp-outstanding-reconciliation-fifo-knockoff-sql/">Cleaning Up 3–4 Years of Unreferenced Invoices and Payments in an ERP Outstanding Ledger</a></li>
+<li><a href="/case-studies/erp-inventory-stock-valuation-mismatch-fifo-rerun-sql-server/">Fixing an 8-Year, 100 Million+ Inventory Valuation Mismatch by Re-Running FIFO Across All Vouchers</a></li>
+<li><a href="/case-studies/erp-overhead-variable-costing-sales-order-wise-stock/">Overhead and Variable Costing, and Sales-Order-Wise Opening Stock, in a Manufacturing ERP</a></li>
+<li><a href="/case-studies/customized-erp-development-openlogic-erp-manufacturing-trading/">Delivering Customized ERPs on the OpenLogic ERP: All Modules for a Plastic-Film Manufacturer and a Trading ERP</a></li>
+<li><a href="/case-studies/aquadrop-water-capsule-supply-management-system/">AquaDrop: A Supply-Management System for the Unorganized Water-Capsule Industry</a></li>
+<li><a href="/case-studies/publish-case-studies-from-a-form-no-deployment/">No-Deploy Publishing: A Marketing Team Publishes Case Studies by Filling a Form</a></li>
+<li><a href="/case-studies/automated-production-reporting-system-dairy-aprs/">APRS: An Automated Production Reporting System for a Dairy, with Stock, Power and Water Forecasting</a></li>
+<li><a href="/case-studies/industrial-data-logger-iot-monitoring-cosmos/">Custom Industrial Data Logger and Cosmos Monitoring: 20–30% Lower Operational Cost at ~99% Uptime</a></li>
+<li><a href="/case-studies/sql-server-monitoring-automation-dmv-tool/">Automating SQL Server Monitoring and Optimization: A DMV-Based Tool That Cut Manual DB Operations by 60–70%</a></li>
+</ul>
+<p>Related guide: <a href="/guides/sql-server-stored-procedure-tuning-checklist/">SQL Server Stored Procedure Tuning Checklist for Production ERP Databases</a></p></aside>
+<footer>
+<p>Written by <a href="/">Prince Vanani</a> — Database Developer &amp; ERP Systems Architect, Ahmedabad, Gujarat, India. <a href="https://github.com/princevanani" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/princevanani/" rel="me">LinkedIn</a> · <a href="mailto:vananiprince820@gmail.com">Email</a></p>
+<p>Client data, schemas and records are anonymized; SQL shown is a sanitized concept pattern.</p>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://princevanani.github.io/princevanani/</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/about/</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/erp-inventory-sync-3h50m-to-9-minutes-sql-server/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/sql-server-database-mirroring-high-availability-erp/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/roll-packing-erp-missing-roll-detection-rollback/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/erp-intercompany-stock-billing-taxation-sql-server/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/erp-outstanding-reconciliation-fifo-knockoff-sql/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/erp-inventory-stock-valuation-mismatch-fifo-rerun-sql-server/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/erp-overhead-variable-costing-sales-order-wise-stock/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/customized-erp-development-openlogic-erp-manufacturing-trading/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/aquadrop-water-capsule-supply-management-system/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/publish-case-studies-from-a-form-no-deployment/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/automated-production-reporting-system-dairy-aprs/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/industrial-data-logger-iot-monitoring-cosmos/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/case-studies/sql-server-monitoring-automation-dmv-tool/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://princevanani.github.io/princevanani/guides/sql-server-stored-procedure-tuning-checklist/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+</urlset>

@@ -5,10 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && node build-seo.mjs && vite build",
     "preview": "vite preview",
-    "seo": "node build-seo.mjs",
-    "build1": "node build-seo.mjs && vite build"
+    "seo": "node build-seo.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

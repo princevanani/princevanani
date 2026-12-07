@@ -1,0 +1,53 @@
+# Prince Vanani
+
+> Prince Vanani is a database developer and ERP systems architect in Ahmedabad, Gujarat, India, specializing in SQL Server performance tuning, stored procedure optimization, FIFO inventory costing, intercompany accounting and SQL Server Database Mirroring for high-volume ERP systems.
+
+Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He designs, fixes and tunes high-volume ERP databases on Microsoft SQL Server: stored procedure and query optimization, FIFO inventory costing, multi-company (intercompany) accounting, receivables reconciliation and SQL Server Database Mirroring. In production he has cut a nightly inventory-sync stored procedure from 3 hours 50 minutes to 9–18 minutes and a live ERP query from 2.5 minutes to 300 ms, and corrected an 8-year inventory stock and valuation mismatch. He also builds backend APIs in Python, FastAPI and Node.js. For clients of Safal Infosoft he developed customized ERP systems (all modules for Ecoplast, a trading ERP for AAA Hydraulics) and fixed costing and reconciliation problems at Narayan Powertech and others.
+
+Prince Vanani works as SQL Developer at Axone Infotech. Alternate names: Vanani Prince, Prince Vanani Database Developer, Prince Vanani SQL Developer.
+
+## Portfolio
+- [Home / full profile](https://princevanani.github.io/princevanani/): experience, projects, skills, FAQ
+- [About Prince Vanani](https://princevanani.github.io/princevanani/about/): bio, facts at a glance, focus areas, industries
+
+## ERP & SQL Server case studies
+- [Cutting a Nightly ERP Inventory Sync from 3h50m to 9–18 Minutes in SQL Server](https://princevanani.github.io/princevanani/case-studies/erp-inventory-sync-3h50m-to-9-minutes-sql-server/): 3h 50m nightly sync → 9–18m nightly sync (Inventory & Costing; Axone Infotech, Aug 2026 – Present)
+- [Tuning a Live SQL Server ERP Query from 2.5 Minutes to 300 ms: SARGable Predicates and Scalar UDF Removal](https://princevanani.github.io/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/): 2.5 min live query → 300 ms live query (Database Performance; Axone Infotech, Aug 2026 – Present)
+- [Implementing SQL Server Database Mirroring for High Availability and Disaster Recovery on a Production ERP](https://princevanani.github.io/princevanani/case-studies/sql-server-database-mirroring-high-availability-erp/): Single-node risk, no automated DR failover → Mirrored database for HA & DR (High Availability & DR; Axone Infotech, Aug 2026 – Present)
+- [Roll-Packing ERP for a Plastic-Film Manufacturer: Detecting Missing Rolls and Making Edits and Rollbacks Safe](https://princevanani.github.io/princevanani/case-studies/roll-packing-erp-missing-roll-detection-rollback/): Silent roll mismatches on edits → Full lineage & rollback audit (Production & QC; Safal Infosoft, May 2025 – Aug 2026; client: Ecoplast)
+- [Intercompany Stock, Billing and Tax in an ERP: Supplier Invoice in Company A, Payment from Company B](https://princevanani.github.io/princevanani/case-studies/erp-intercompany-stock-billing-taxation-sql-server/): Manual cross-company journals → Automated dual-entity ledger & tax (Intercompany Accounting; Safal Infosoft, May 2025 – Aug 2026; client: Ecoplast)
+- [Cleaning Up 3–4 Years of Unreferenced Invoices and Payments in an ERP Outstanding Ledger](https://princevanani.github.io/princevanani/case-studies/erp-outstanding-reconciliation-fifo-knockoff-sql/): Ghost 0.60 & dual-entry errors → Clean aging & auto-knockoff (Receivables & Ledger; Safal Infosoft, May 2025 – Aug 2026; client: Ecoplast)
+- [Fixing an 8-Year, 100 Million+ Inventory Valuation Mismatch by Re-Running FIFO Across All Vouchers](https://princevanani.github.io/princevanani/case-studies/erp-inventory-stock-valuation-mismatch-fifo-rerun-sql-server/): 100M+ value and 50,000+ quantity mismatch over 8 years → 100% FIFO accuracy; stock and value corrected (Inventory & Costing; Safal Infosoft, May 2025 – Aug 2026; client: Narayan Powertech)
+- [Overhead and Variable Costing, and Sales-Order-Wise Opening Stock, in a Manufacturing ERP](https://princevanani.github.io/princevanani/case-studies/erp-overhead-variable-costing-sales-order-wise-stock/): FG rate without overheads; item-wise opening stock; dispatches against other orders → FG rate with overhead and variable costs; sales-order-wise stock; orders closed correctly (Inventory & Costing; Safal Infosoft, May 2025 – Aug 2026; client: Narayan Powertech)
+- [Delivering Customized ERPs on the OpenLogic ERP: All Modules for a Plastic-Film Manufacturer and a Trading ERP](https://princevanani.github.io/princevanani/case-studies/customized-erp-development-openlogic-erp-manufacturing-trading/): Client-specific requirements → Customized ERP delivered (all modules) (ERP Architecture; Safal Infosoft, May 2025 – Aug 2026; client: Ecoplast, AAA Hydraulics)
+- [AquaDrop: A Supply-Management System for the Unorganized Water-Capsule Industry](https://princevanani.github.io/princevanani/case-studies/aquadrop-water-capsule-supply-management-system/): Manual tracking of stock, orders and deliveries → Real-time stock, order and delivery tracking (Supply & Distribution; Digiflutters, Oct 2024 – Apr 2025)
+- [No-Deploy Publishing: A Marketing Team Publishes Case Studies by Filling a Form](https://princevanani.github.io/princevanani/case-studies/publish-case-studies-from-a-form-no-deployment/): Manual page creation, app build and deployment → Fill a form, live instantly (Web Automation; Arastu Systems, Jan 2023 – Oct 2024)
+- [APRS: An Automated Production Reporting System for a Dairy, with Stock, Power and Water Forecasting](https://princevanani.github.io/princevanani/case-studies/automated-production-reporting-system-dairy-aprs/): Machine, production and consumption data reported separately → Automated production reports with stock, power and water forecasts (Industrial IoT & Reporting; Arastu Systems, Jan 2023 – Oct 2024; client: Banas Dairy)
+- [Custom Industrial Data Logger and Cosmos Monitoring: 20–30% Lower Operational Cost at ~99% Uptime](https://princevanani.github.io/princevanani/case-studies/industrial-data-logger-iot-monitoring-cosmos/): Higher operating cost, IoT latency → 20–30% lower cost, ~99% uptime (Industrial IoT & Reporting; Arastu Systems, Jan 2023 – Oct 2024)
+- [Automating SQL Server Monitoring and Optimization: A DMV-Based Tool That Cut Manual DB Operations by 60–70%](https://princevanani.github.io/princevanani/case-studies/sql-server-monitoring-automation-dmv-tool/): Manual database checks → Automated monitoring & scheduled jobs (DBA Automation; Independent project, May 2026)
+
+## Guides
+- [SQL Server Stored Procedure Tuning Checklist for Production ERP Databases](https://princevanani.github.io/princevanani/guides/sql-server-stored-procedure-tuning-checklist/): Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.
+
+## Projects
+- [OpenLogic ERP (EasyBooks)](https://princevanani.github.io/princevanani/#projects): Modular, SQL-driven ERP with dynamic workflows, role-based operations, accounting and inventory, adaptable to multiple industries without code changes.
+- [DB Monitoring & Optimization Tool (SQL Agent)](https://princevanani.github.io/princevanani/#projects): Autonomous SQL Server monitoring and optimization suite that inspects tables, queries, stored procedures and functions, and schedules recurring database jobs.
+- [FormPilot](https://github.com/princevanani/FormPilot-ProductPage): Extracts data from any invoice, image or PDF using OCR and auto-fills it into any web form with smart, multi-language field matching.
+- [Zenith](https://github.com/princevanani/Zenith): Browser extension that learns your form fields as you type and auto-fills them elsewhere (scholarship, admission and government forms), 100% on-device.
+- [LeadOut](https://princevanani.github.io/princevanani/#projects): Autonomous WhatsApp and email outreach tool for automated lead engagement and follow-up workflows.
+- [God's Eye](https://github.com/princevanani/God-s-Eye): Centralized monitoring dashboard for tracking system activity and operational state.
+- [VENUS — AI Personal Desktop Assistant](https://princevanani.github.io/princevanani/#projects): Voice-enabled personal desktop assistant with 80+ commands for routine system-level workflow automation.
+- [AquaDrop — Water Capsule Supply ERP](https://princevanani.github.io/princevanani/#projects): Data-driven supply management system for inventory, orders and delivery tracking with real-time stock consistency.
+- [TaskBooks](https://github.com/princevanani/TaskBooks): Clean, structured task and workflow organizer built for fast daily execution.
+- [BucketList](https://github.com/princevanani/BucketList): Interactive life-goals and milestone tracker web app.
+- [Cosmos & Industrial Data Logger](https://github.com/princevanani/Cosmos): Industrial monitoring system (Cosmos), a custom Data Logger for high-frequency IoT telemetry, and APRS, an Automated Production Reporting System for Banas Dairy that measures machine, production and material-consumption data, calculates stock, power and water needs, and supports predictive analysis.
+- [Customized Client ERPs (Ecoplast, AAA Hydraulics)](https://princevanani.github.io/princevanani/#projects): Customized ERP systems built to each client's requirements at Safal Infosoft: all modules for Ecoplast, a plastic-film manufacturer, and a trading ERP for AAA Hydraulics.
+
+## Contact & profiles
+- Email: vananiprince820@gmail.com
+- GitHub: https://github.com/princevanani
+- LinkedIn: https://www.linkedin.com/in/princevanani/
+
+## Optional
+- [Full content in one file](https://princevanani.github.io/princevanani/llms-full.txt)
+- [Sitemap](https://princevanani.github.io/princevanani/sitemap.xml)

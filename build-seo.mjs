@@ -10,7 +10,7 @@
  * Outputs
  *   <out>/robots.txt, sitemap.xml, llms.txt, llms-full.txt
  *   <out>/case-studies/<slug>/index.html   (static, crawlable, JSON-LD, one per case study)
- *   <index.html>  head tags + JSON-LD + crawlable body content injected between SEO markers
+ *   <index.html>  head tags + JSON-LD + crawlable body content injected outside the React mount point
  *   ./seo-generated/head.html, body.html   (same fragments, if you prefer to paste manually)
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -21,14 +21,14 @@ import config from './seo.config.mjs';
 // ── CLI ──────────────────────────────────────────────────────
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
-const dataPath = resolve(arg('data', './src/data/portfolio.ts'));
+const dataPath = resolve(arg('data', './src/data/portfolioData.ts'));
 const outDir = resolve(arg('out', './public'));
 const indexPath = resolve(arg('index', './index.html'));
-const SITE = (process.env.SITE_URL || config.siteUrl).replace(/\/+$/, '');
+const SITE = (config.siteUrl).replace(/\/+$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
 
 if (/YOUR-DOMAIN/i.test(SITE)) {
-  console.warn('\n⚠  siteUrl is still the placeholder. Set it in seo.config.mjs or run with SITE_URL=https://your-domain.com\n');
+  console.warn('\n⚠  siteUrl is still the placeholder. Set it in seo.config.mjs or run with SITE_URL=https://princevanani.github.io/princevanani\n');
 }
 
 let data;
@@ -38,7 +38,7 @@ try {
   console.error(`Could not import ${dataPath}.\nNode must support TypeScript type-stripping (Node ≥ 22.18) or run: npx tsx build-seo.mjs\n`, e.message);
   process.exit(1);
 }
-const { PROFILE, EXPERIENCES, CASE_STUDIES, PROJECTS, SKILLS, KPI_METRICS } = data;
+const { PROFILE, EXPERIENCES, CASE_STUDIES, PROJECTS, SKILLS, KPI_METRICS, ABOUT, GUIDES = [] } = data;
 
 // ── helpers ──────────────────────────────────────────────────
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -63,6 +63,34 @@ const cases = CASE_STUDIES.map((cs) => {
   return { ...cs, slug, url: `${SITE}/case-studies/${slug}/`, seoTitle: c.title || `${clip(cs.title, 50)} | ${PROFILE.name}` };
 });
 
+// Use as CASE_STUDIES[].employer for work built on your own, not for an employer.
+const INDEPENDENT = 'Independent project';
+const deliveredLabel = (c) => (c.employer === INDEPENDENT ? 'Built as' : 'Delivered at');
+const MONTHS = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+// 'May 2025 – Aug 2026' -> '2025-05/2026-08'; 'Aug 2026 – Present' -> '2026-08/<today's month>'
+const isoPeriod = (p) => {
+  const m = [...(p || '').matchAll(/([A-Z][a-z]{2})\s+(\d{4})/g)];
+  if (!m.length) return undefined;
+  const a = `${m[0][2]}-${MONTHS[m[0][1]]}`;
+  if (m.length === 1 && !/Present|[–-]/.test(p)) return a; // single month, e.g. 'May 2026'
+  return `${a}/${m[1] ? `${m[1][2]}-${MONTHS[m[1][1]]}` : TODAY.slice(0, 7)}`;
+};
+
+const guides = GUIDES.map((g) => ({
+  ...g,
+  url: `${SITE}/guides/${g.slug}/`,
+  seoTitle: config.guides?.[g.id]?.title || `${clip(g.title, 42)} | ${PROFILE.name}`,
+}));
+
+// FAQ = intro entries + one entry per case study (question/summary fields) + outro entries.
+// Case-study answers come from portfolio.ts so the numbers can never drift out of sync.
+const faqItems = [
+  ...(config.faqIntro || []),
+  ...cases.filter((c) => c.question && c.summary).map((c) => ({ q: c.question, a: c.summary })),
+  ...guides.filter((g) => g.question && g.summary).map((g) => ({ q: g.question, a: g.summary })),
+  ...(config.faqOutro || []),
+];
+
 // ── JSON-LD entities ─────────────────────────────────────────
 const personNode = {
   '@type': 'Person',
@@ -82,7 +110,7 @@ const personNode = {
   knowsAbout: config.knowsAbout,
   hasOccupation: {
     '@type': 'Occupation',
-    name: 'SQL Server Developer',
+    name: 'Database Developer',
     description: PROFILE.subtitle,
     skills: SKILLS.map((s) => s.technology).join(', '),
     occupationLocation: { '@type': 'Country', name: 'India' },
@@ -102,7 +130,7 @@ const profilePageNode = {
 
 const faqNode = {
   '@type': 'FAQPage', '@id': `${SITE}/#faq`, url: `${SITE}/#faq`, isPartOf: { '@id': ID.site },
-  mainEntity: config.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: faqItems.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 
 const caseListNode = {
@@ -160,6 +188,11 @@ const homeBody = `
     <nav aria-label="Profile links"><a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a></nav>
   </header>
   <main>
+    <section id="about"><h2>About ${esc(PROFILE.name)}</h2>
+      <p><strong>${esc(ABOUT.headline)}</strong></p>
+${ABOUT.paragraphs.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
+      <p><a href="/about/">Read the full About page</a></p>
+    </section>
     <section id="impact"><h2>Key results</h2><ul>
 ${KPI_METRICS.map((k) => `      <li><strong>${esc(k.label)}:</strong> ${esc(k.value)} — ${esc(k.sub)}</li>`).join('\n')}
     </ul></section>
@@ -167,9 +200,12 @@ ${KPI_METRICS.map((k) => `      <li><strong>${esc(k.label)}:</strong> ${esc(k.va
 ${EXPERIENCES.map((e) => `      <article><h3>${esc(e.role)} — ${esc(e.company)}</h3><p>${esc(e.period)} · ${esc(e.location)} · ${esc(e.erpFocus)}</p><ul>${e.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></article>`).join('\n')}
     </section>
     <section id="case-studies"><h2>ERP &amp; SQL Server case studies</h2>
-${cases.map((c) => `      <article><h3><a href="/case-studies/${c.slug}/">${esc(c.title)}</a></h3><p><strong>${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</strong> (${esc(c.improvementPct)}) · ${esc(c.module)} · ${esc(c.erpSystem)}</p><p>${esc(c.problem)}</p></article>`).join('\n')}
+${cases.map((c) => `      <article><h3><a href="/case-studies/${c.slug}/">${esc(c.title)}</a></h3><p><strong>${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</strong> (${esc(c.improvementPct)}) · ${esc(c.module)} · ${esc(c.erpSystem)}${c.employer ? ` · ${esc(c.employer)}${c.period ? `, ${esc(c.period)}` : ''}` : ''}${c.client ? ` · Client: ${esc(c.client)}` : ''}</p><p>${esc(c.problem)}</p></article>`).join('\n')}
     </section>
-    <section id="projects"><h2>Projects</h2><ul>
+${guides.length ? `    <section id="guides"><h2>Guides</h2><ul>
+${guides.map((g) => `      <li><a href="/guides/${g.slug}/">${esc(g.title)}</a>: ${esc(g.summary)}</li>`).join('\n')}
+    </ul></section>
+` : ''}    <section id="projects"><h2>Projects</h2><ul>
 ${PROJECTS.map((p) => `      <li><strong>${p.githubUrl ? `<a href="${p.githubUrl}">${esc(p.name)}</a>` : esc(p.name)}</strong> (${esc(p.category)}, ${esc(p.status)}): ${esc(p.summary)} ${esc(p.impact)} Stack: ${esc(p.stack)}.</li>`).join('\n')}
     </ul></section>
     <section id="skills"><h2>Skills</h2><ul>
@@ -177,7 +213,7 @@ ${SKILLS.map((s) => `      <li><strong>${esc(s.domain)}</strong> (${esc(s.profic
     </ul></section>
     <section id="education"><h2>Education</h2><p>${esc(PROFILE.education.degree)}, ${esc(PROFILE.education.institution)} (${esc(PROFILE.education.graduated)}, ${esc(PROFILE.education.cgpa)}).</p></section>
     <section id="faq"><h2>Frequently asked questions</h2>
-${config.faq.map((f) => `      <h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('\n')}
+${faqItems.map((f) => `      <h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('\n')}
     </section>
   </main>
 </div>`.trim();
@@ -185,16 +221,41 @@ ${config.faq.map((f) => `      <h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('\n
 const homeHead = headTags({ title: config.homeTitle, description: config.homeDescription, canonical: URL_HOME, type: 'profile', extraLd: [homeGraph] });
 
 // ── Case study pages ─────────────────────────────────────────
-const PAGE_CSS = `*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1220;color:#e5e9f0}a{color:#7cc4ff}main{max-width:860px;margin:0 auto;padding:32px 20px 64px}h1{font-size:2rem;line-height:1.25;margin:.4em 0}h2{margin-top:2em;border-bottom:1px solid #243049;padding-bottom:.3em}nav.crumbs{font-size:.9rem;color:#9aa7bd}.tldr{background:#111b30;border-left:4px solid #3aa0ff;padding:14px 18px;border-radius:6px}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #243049;padding:8px 10px;text-align:left;vertical-align:top}th{background:#111b30}pre{background:#060a13;border:1px solid #243049;border-radius:6px;padding:14px;overflow:auto;font-size:.85rem}code{font-family:ui-monospace,Menlo,Consolas,monospace}footer{margin-top:3em;color:#9aa7bd;font-size:.9rem}`;
+const siteNav = (here = '') => `<nav class="site" aria-label="Site"><a href="/"${here === 'home' ? ' aria-current="page"' : ''}>Home</a> · <a href="/about/"${here === 'about' ? ' aria-current="page"' : ''}>About</a> · <a href="/#case-studies">Case studies</a> · <a href="/#projects">Projects</a> · <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a></nav>`;
+const footerHtml = `<footer>
+<p>Written by <a href="/about/">${esc(PROFILE.name)}</a> — ${esc(PROFILE.title)}, ${esc(PROFILE.location)}. <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">Email</a></p>
+<p>Client data, schemas and records are anonymized; SQL shown is a sanitized concept pattern.</p>
+</footer>`;
+const pageShell = ({ title, description, canonical, type, ld: ldDocs, body }) => `<!doctype html>
+<html lang="${config.locale}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+${headTags({ title, description, canonical, type, extraLd: ldDocs })}
+<style>${PAGE_CSS}</style>
+</head>
+<body>
+<main>
+${body}
+${footerHtml}
+</main>
+</body>
+</html>
+`;
+
+const PAGE_CSS = `*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1220;color:#e5e9f0}a{color:#7cc4ff}main{max-width:860px;margin:0 auto;padding:32px 20px 64px}h1{font-size:2rem;line-height:1.25;margin:.4em 0}h2{margin-top:2em;border-bottom:1px solid #243049;padding-bottom:.3em}nav.crumbs{font-size:.9rem;color:#9aa7bd}.tldr{background:#111b30;border-left:4px solid #3aa0ff;padding:14px 18px;border-radius:6px}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #243049;padding:8px 10px;text-align:left;vertical-align:top}th{background:#111b30}pre{background:#060a13;border:1px solid #243049;border-radius:6px;padding:14px;overflow:auto;font-size:.85rem}code{font-family:ui-monospace,Menlo,Consolas,monospace}footer{margin-top:3em;color:#9aa7bd;font-size:.9rem}nav.site{font-size:.9rem;color:#9aa7bd;margin-bottom:1rem}dl.facts dt{font-weight:600;margin-top:.8em}dl.facts dd{margin:0}`;
 
 function casePage(c) {
-  const desc = clip(`${c.improvementPct}: ${c.beforeMetric} → ${c.afterMetric}. ${firstSentence(c.problem)}`, 155);
+  const desc = clip(c.summary ? c.summary.replace(/^Prince Vanani\s+/, '') : `${c.improvementPct}: ${c.beforeMetric} → ${c.afterMetric}. ${firstSentence(c.problem)}`, 155);
   const article = {
     '@type': 'TechArticle', '@id': `${c.url}#article`, headline: clip(c.title, 110), description: desc, url: c.url,
     mainEntityOfPage: c.url, inLanguage: config.locale, dateModified: TODAY, proficiencyLevel: 'Expert',
     author: { '@id': ID.person }, publisher: { '@id': ID.person }, image: ogImageUrl,
-    about: [c.module, c.erpSystem, 'Microsoft SQL Server'], keywords: [...config.keywords.slice(1, 6), c.module].join(', '),
+    about: [c.module, c.erpSystem, ...(c.industry ? [c.industry] : []), 'Microsoft SQL Server'], keywords: [...(c.tools || config.keywords.slice(1, 6)), c.module, ...(c.client ? [c.client] : [])].join(', '),
+    ...(c.client ? { mentions: c.client.split(/,\s*/).map((n) => ({ '@type': 'Organization', name: n })) } : {}),
     isPartOf: { '@id': ID.site },
+    ...(isoPeriod(c.period) ? { temporalCoverage: isoPeriod(c.period) } : {}),
+    ...(c.employer && c.employer !== INDEPENDENT ? { sourceOrganization: { '@type': 'Organization', name: c.employer } } : {}),
   };
   const crumbs = {
     '@type': 'BreadcrumbList',
@@ -216,11 +277,15 @@ ${headTags({ title: c.seoTitle, description: desc, canonical: c.url, type: 'arti
 </head>
 <body>
 <main>
+${siteNav()}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#case-studies">Case studies</a> › ${esc(c.code)}</nav>
 <article>
 <h1>${esc(c.title)}</h1>
-<p><em>${esc(c.code)} · ${esc(c.module)} · ${esc(c.erpSystem)} · by <a href="/">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
-<p class="tldr"><strong>Short answer:</strong> ${esc(c.title)} — result: ${esc(c.beforeMetric)} → ${esc(c.afterMetric)} (${esc(c.improvementPct)}). ${esc(c.businessValue)}</p>
+<p><em>${esc(c.code)} · ${esc(c.module)} · ${esc(c.erpSystem)} · by <a href="/about/">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
+${c.employer ? `<p><strong>${deliveredLabel(c)}:</strong> ${esc(c.employer)}${c.period ? ` · ${esc(c.period)}` : ''}${c.client ? ` · <strong>Client:</strong> ${esc(c.client)}` : ''}</p>` : ''}
+${c.question ? `<h2>${esc(c.question)}</h2>` : ''}
+<p class="tldr"><strong>Short answer:</strong> ${esc(c.summary || `${c.title} — result: ${c.beforeMetric} → ${c.afterMetric} (${c.improvementPct}). ${c.businessValue}`)}</p>
+${c.industry || c.tools ? `<p><strong>Industry:</strong> ${esc(c.industry || '')}${c.tools ? ` · <strong>Techniques:</strong> ${esc(c.tools.join(', '))}` : ''}</p>` : ''}
 <h2>Problem</h2><p>${esc(c.problem)}</p>
 <h2>Root cause</h2><p>${esc(c.rootCause)}</p>
 <h2>Solution</h2><p>${esc(c.solution)}</p>
@@ -229,20 +294,105 @@ ${headTags({ title: c.seoTitle, description: desc, canonical: c.url, type: 'arti
 <table><thead><tr><th>Step</th><th>Before</th><th>After</th></tr></thead><tbody>
 ${c.executionPlanComparison.map((r) => `<tr><td>${esc(r.step)}</td><td>${esc(r.before)}</td><td>${esc(r.after)}</td></tr>`).join('\n')}
 </tbody></table>
-<h2>Sanitized SQL pattern</h2>
-<pre><code class="language-sql">${esc(c.sanitizedSqlConcept)}</code></pre>
+${c.sanitizedSqlConcept ? `<h2>Sanitized SQL pattern</h2>
+<pre><code class="language-sql">${esc(c.sanitizedSqlConcept)}</code></pre>` : ''}
 </article>
 <aside><h2>More case studies</h2><ul>
 ${related.map((o) => `<li><a href="/case-studies/${o.slug}/">${esc(o.title)}</a></li>`).join('\n')}
-</ul></aside>
+</ul>
+${guides.filter((g) => g.relatedCaseIds?.includes(c.id)).map((g) => `<p>Related guide: <a href="/guides/${g.slug}/">${esc(g.title)}</a></p>`).join('\n')}</aside>
 <footer>
 <p>Written by <a href="/">${esc(PROFILE.name)}</a> — ${esc(PROFILE.title)}, ${esc(PROFILE.location)}. <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">Email</a></p>
-<p>Client names, schemas and data are anonymized; SQL shown is a sanitized concept pattern.</p>
+<p>Client data, schemas and records are anonymized; SQL shown is a sanitized concept pattern.</p>
 </footer>
 </main>
 </body>
 </html>
 `;
+}
+
+
+// ── About page ───────────────────────────────────────────────
+function aboutPage() {
+  const url = `${SITE}/about/`;
+  const title = `About Prince Vanani | Database Developer & ERP Architect`;
+  const desc = clip(ABOUT.short, 158);
+  const aboutNode = {
+    '@type': 'AboutPage', '@id': `${url}#aboutpage`, url, name: title, description: desc,
+    isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person }, inLanguage: config.locale, dateModified: TODAY,
+  };
+  const crumbs = {
+    '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: URL_HOME },
+      { '@type': 'ListItem', position: 2, name: 'About', item: url },
+    ]
+  };
+  return pageShell({
+    title, description: desc, canonical: url, type: 'profile',
+    ld: [{ '@context': 'https://schema.org', '@graph': [personNode, websiteNode, aboutNode, crumbs] }],
+    body: `${siteNav('about')}
+<article>
+<h1>About ${esc(PROFILE.name)}</h1>
+<p class="tldr"><strong>${esc(ABOUT.headline)}</strong><br>${esc(ABOUT.short)}</p>
+${ABOUT.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n')}
+<h2>Facts at a glance</h2>
+<dl class="facts">
+${ABOUT.factsAtGlance.map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('\n')}
+</dl>
+<h2>What Prince Vanani works on</h2>
+<ul>${ABOUT.focusAreas.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+<h2>Industries</h2>
+<ul>${ABOUT.industries.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+${(ABOUT.clients || []).length ? `<h2>Clients worked with</h2>\n<ul>${ABOUT.clients.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>\n` : ''}<h2>How he works</h2>
+<ul>${ABOUT.approach.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+<h2>Experience trail</h2>
+<ul>${EXPERIENCES.map((e) => `<li><strong>${esc(e.company)}</strong>, ${esc(e.role)} (${esc(e.period)}): ${esc(e.keyImpact)}</li>`).join('')}</ul>
+<h2>Case studies</h2>
+<ul>${cases.map((c) => `<li><a href="/case-studies/${c.slug}/">${esc(c.title)}</a>${c.employer ? ` (${esc(c.employer)}${c.period ? `, ${esc(c.period)}` : ''}${c.client ? `; client: ${esc(c.client)}` : ''})` : ''}</li>`).join('')}</ul>
+<h2>Contact</h2>
+<p><a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="${PROFILE.github}" rel="me">GitHub</a></p>
+</article>`,
+  });
+}
+
+// ── Guide pages ──────────────────────────────────────────────
+function guidePage(g) {
+  const desc = clip(g.summary, 155);
+  const howto = {
+    '@type': 'HowTo', '@id': `${g.url}#howto`, name: g.title, description: g.summary,
+    step: g.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.name, text: st.detail })),
+  };
+  const article = {
+    '@type': 'TechArticle', '@id': `${g.url}#article`, headline: clip(g.title, 110), description: desc, url: g.url,
+    mainEntityOfPage: g.url, inLanguage: config.locale, dateModified: TODAY, proficiencyLevel: 'Expert',
+    author: { '@id': ID.person }, publisher: { '@id': ID.person }, image: ogImageUrl, isPartOf: { '@id': ID.site },
+    about: ['Microsoft SQL Server', 'Stored procedure optimization'],
+  };
+  const crumbs = {
+    '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: URL_HOME },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${URL_HOME}#guides` },
+      { '@type': 'ListItem', position: 3, name: g.title, item: g.url },
+    ]
+  };
+  const related = cases.filter((c) => g.relatedCaseIds?.includes(c.id));
+  return pageShell({
+    title: g.seoTitle, description: desc, canonical: g.url, type: 'article',
+    ld: [{ '@context': 'https://schema.org', '@graph': [personNode, websiteNode, article, howto, crumbs] }],
+    body: `${siteNav()}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#guides">Guides</a> › Stored procedure tuning</nav>
+<article>
+<h1>${esc(g.title)}</h1>
+<p><em>By <a href="/about/">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
+<h2>${esc(g.question)}</h2>
+<p class="tldr"><strong>Short answer:</strong> ${esc(g.summary)}</p>
+<h2>The checklist</h2>
+<ol>
+${g.steps.map((st) => `<li><strong>${esc(st.name)}.</strong> ${esc(st.detail)}</li>`).join('\n')}
+</ol>
+${related.length ? `<h2>Worked examples</h2><ul>${related.map((c) => `<li><a href="/case-studies/${c.slug}/">${esc(c.title)}</a>: ${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</li>`).join('')}</ul>` : ''}
+</article>`,
+  });
 }
 
 // ── robots / sitemap / llms ──────────────────────────────────
@@ -259,21 +409,29 @@ Sitemap: ${SITE}/sitemap.xml
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${URL_HOME}</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>${SITE}/about/</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
 ${cases.map((c) => `  <url><loc>${c.url}</loc><lastmod>${TODAY}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
+${guides.map((g) => `  <url><loc>${g.url}</loc><lastmod>${TODAY}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
 </urlset>
 `;
 
 const llmsTxt = `# ${PROFILE.name}
 
-> ${PROFILE.title} based in ${PROFILE.location}. ${PROFILE.summary}
+> ${PROFILE.shortBio || `${PROFILE.title} based in ${PROFILE.location}.`}
 
-Prince Vanani works on ${current.erpFocus} at ${current.company}. Alternate names: ${config.alternateNames.join(', ')}.
+${PROFILE.summary}
+
+Prince Vanani works as ${current.role} at ${current.company}. Alternate names: ${config.alternateNames.join(', ')}.
 
 ## Portfolio
 - [Home / full profile](${URL_HOME}): experience, projects, skills, FAQ
+- [About Prince Vanani](${SITE}/about/): bio, facts at a glance, focus areas, industries
 
 ## ERP & SQL Server case studies
-${cases.map((c) => `- [${c.title}](${c.url}): ${c.beforeMetric} → ${c.afterMetric} (${c.module})`).join('\n')}
+${cases.map((c) => `- [${c.title}](${c.url}): ${c.beforeMetric} → ${c.afterMetric} (${c.module}${c.employer ? `; ${c.employer}${c.period ? `, ${c.period}` : ''}` : ''}${c.client ? `; client: ${c.client}` : ''})`).join('\n')}
+
+## Guides
+${guides.map((g) => `- [${g.title}](${g.url}): ${g.summary}`).join('\n')}
 
 ## Projects
 ${PROJECTS.map((p) => `- [${p.name}](${p.githubUrl || URL_HOME + '#projects'}): ${p.summary}`).join('\n')}
@@ -298,6 +456,15 @@ ${PROFILE.summary}
 - Education: ${PROFILE.education.degree}, ${PROFILE.education.institution} (${PROFILE.education.graduated}, ${PROFILE.education.cgpa})
 - Email: ${PROFILE.email} · GitHub: ${PROFILE.github} · LinkedIn: ${PROFILE.linkedin}
 
+## About
+${ABOUT.paragraphs.join('\n\n')}
+
+${ABOUT.factsAtGlance.map((f) => `- ${f.label}: ${f.value}`).join('\n')}
+
+Focus areas: ${ABOUT.focusAreas.join('; ')}.
+Industries: ${ABOUT.industries.join('; ')}.
+${(ABOUT.clients || []).length ? `Clients worked with: ${ABOUT.clients.join(', ')}.` : ''}
+
 ## Key results
 ${KPI_METRICS.map((k) => `- ${k.label}: ${k.value} (${k.sub})`).join('\n')}
 
@@ -305,7 +472,10 @@ ${KPI_METRICS.map((k) => `- ${k.label}: ${k.value} (${k.sub})`).join('\n')}
 ${EXPERIENCES.map((e) => `### ${e.role}, ${e.company} (${e.period}, ${e.location})\nFocus: ${e.erpFocus}. Impact: ${e.keyImpact}\n${e.highlights.map((h) => `- ${h}`).join('\n')}`).join('\n\n')}
 
 ## Case studies
-${cases.map((c) => `### ${c.title}\nURL: ${c.url}\nModule: ${c.module} · System: ${c.erpSystem}\nBefore: ${c.beforeMetric} → After: ${c.afterMetric} (${c.improvementPct})\n\n**Problem:** ${c.problem}\n\n**Root cause:** ${c.rootCause}\n\n**Solution:** ${c.solution}\n\n**Business value:** ${c.businessValue}\n\n${c.executionPlanComparison.map((r) => `- ${r.step}: ${r.before} → ${r.after}`).join('\n')}\n\n\`\`\`sql\n${c.sanitizedSqlConcept}\n\`\`\``).join('\n\n')}
+${cases.map((c) => `### ${c.title}\nURL: ${c.url}\n${c.employer ? `${deliveredLabel(c)}: ${c.employer}${c.period ? ` (${c.period})` : ''}\n` : ''}${c.client ? `Client: ${c.client}\n` : ''}Module: ${c.module} · System: ${c.erpSystem}\nBefore: ${c.beforeMetric} → After: ${c.afterMetric} (${c.improvementPct})\n\n**Problem:** ${c.problem}\n\n**Root cause:** ${c.rootCause}\n\n**Solution:** ${c.solution}\n\n**Business value:** ${c.businessValue}\n\n${c.executionPlanComparison.map((r) => `- ${r.step}: ${r.before} → ${r.after}`).join('\n')}${c.sanitizedSqlConcept ? `\n\n\`\`\`sql\n${c.sanitizedSqlConcept}\n\`\`\`` : ''}`).join('\n\n')}
+
+## Guides
+${guides.map((g) => `### ${g.title}\nURL: ${g.url}\nQuestion: ${g.question}\n${g.summary}\n${g.steps.map((st, i) => `${i + 1}. ${st.name}: ${st.detail}`).join('\n')}`).join('\n\n')}
 
 ## Projects
 ${PROJECTS.map((p) => `- **${p.name}** (${p.category}, ${p.status}) — ${p.summary} Impact: ${p.impact} Stack: ${p.stack}.${p.githubUrl ? ` Repo: ${p.githubUrl}` : ''}`).join('\n')}
@@ -314,7 +484,7 @@ ${PROJECTS.map((p) => `- **${p.name}** (${p.category}, ${p.status}) — ${p.summ
 ${SKILLS.map((s) => `- ${s.domain} (${s.proficiency}): ${s.technology} — ${s.appliedIn}`).join('\n')}
 
 ## FAQ
-${config.faq.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}
+${faqItems.map((f) => `**${f.q}**\n${f.a}`).join('\n\n')}
 `;
 
 // ── index.html injection ─────────────────────────────────────
@@ -347,6 +517,8 @@ write(join(outDir, 'sitemap.xml'), sitemap);
 write(join(outDir, 'llms.txt'), llmsTxt);
 write(join(outDir, 'llms-full.txt'), llmsFull);
 for (const c of cases) write(join(outDir, 'case-studies', c.slug, 'index.html'), casePage(c));
+write(join(outDir, 'about', 'index.html'), aboutPage());
+for (const g of guides) write(join(outDir, 'guides', g.slug, 'index.html'), guidePage(g));
 write(resolve('./seo-generated/head.html'), homeHead);
 write(resolve('./seo-generated/body.html'), homeBody);
 
@@ -354,7 +526,7 @@ if (existsSync(indexPath)) {
   writeFileSync(indexPath, inject(readFileSync(indexPath, 'utf8')));
   console.log(`✔ injected head + crawlable content into ${indexPath}`);
 } else {
-  console.log(`ℹ no index.html at ${indexPath} — paste seo-generated/head.html into <head> and body.html inside your root div (or pass --index).`);
+  console.log(`ℹ no index.html at ${indexPath} — paste seo-generated/head.html into <head> and body.html outside the React mount point (or pass --index).`);
 }
-console.log(`✔ wrote robots.txt, sitemap.xml, llms.txt, llms-full.txt and ${cases.length} case-study pages to ${outDir}`);
+console.log(`✔ wrote robots.txt, sitemap.xml, llms.txt, llms-full.txt and ${cases.length} case-study pages, ${guides.length} guide(s) and the About page to ${outDir}`);
 console.log(`  Site URL: ${SITE}`);
