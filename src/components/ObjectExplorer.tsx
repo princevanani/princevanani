@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { CASE_STUDIES, GUIDES, PROFILE, PROJECTS } from '../data/portfolioData';
 
-export type WorkspaceTab = 'erp-home' | 'sql-studio' | 'case-studies' | 'projects' | 'guides';
+export type WorkspaceTab = 'erp-home' | 'sql-studio' | 'case-studies' | 'projects' | 'guides' | 'not-found';
 
 interface ObjectExplorerProps {
   isOpen: boolean;

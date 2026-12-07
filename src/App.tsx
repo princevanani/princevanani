@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Briefcase,
@@ -23,14 +23,60 @@ import { ProjectsView } from './components/ProjectsView';
 import { GuidesView } from './components/GuidesView';
 import { RecruiterView } from './components/RecruiterView';
 import { BootLoader } from './components/BootLoader';
+import { NotFoundView } from './components/NotFoundView';
+import { resolveRoute } from './utils/router';
+
+function getInitialRoute() {
+  try {
+    const saved = sessionStorage.getItem('spa_redirect');
+    if (saved) {
+      sessionStorage.removeItem('spa_redirect');
+      window.history.replaceState(null, '', saved);
+      return resolveRoute(saved, '');
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return resolveRoute(window.location.pathname, window.location.hash);
+}
 
 export function App() {
-  const [booting, setBooting] = useState<boolean>(true);
-  const [mode, setMode] = useState<'studio' | 'recruiter'>('studio');
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('erp-home');
-  const [selectedNodeId, setSelectedNodeId] = useState<string>('mod-home');
-  const [selectedCaseId, setSelectedCaseId] = useState<string>(CASE_STUDIES[0].id);
+  const initialRoute = getInitialRoute();
+  const [booting, setBooting] = useState<boolean>(!initialRoute);
+  const [mode, setMode] = useState<'studio' | 'recruiter'>(initialRoute?.mode ?? 'studio');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialRoute?.tab ?? 'erp-home');
+  const [selectedNodeId, setSelectedNodeId] = useState<string>(initialRoute?.nodeId ?? 'mod-home');
+  const [selectedCaseId, setSelectedCaseId] = useState<string>(initialRoute?.caseId ?? CASE_STUDIES[0].id);
+  const [notFoundPath, setNotFoundPath] = useState<string>(initialRoute?.requestedPath ?? '');
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const target = resolveRoute(window.location.pathname, window.location.hash);
+      if (!target) return;
+      setBooting(false);
+      setMode(target.mode);
+      setActiveTab(target.tab);
+      setSelectedNodeId(target.nodeId);
+      if (target.caseId) setSelectedCaseId(target.caseId);
+      if (target.requestedPath) setNotFoundPath(target.requestedPath);
+      requestAnimationFrame(() => {
+        const details = document.getElementById('seo-content-details') as HTMLDetailsElement | null;
+        if (details) details.open = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+    };
+
+    if (initialRoute) {
+      syncFromUrl();
+    }
+    window.addEventListener('hashchange', syncFromUrl);
+    window.addEventListener('popstate', syncFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncFromUrl);
+      window.removeEventListener('popstate', syncFromUrl);
+    };
+  }, []);
 
   const [sqlText, setSqlText] = useState<string>(PRESET_QUERIES[0].sql);
   const [queryResult, setQueryResult] = useState<QueryResult>(() =>
@@ -249,6 +295,15 @@ export function App() {
                   />
                 )}
                 {activeTab === 'projects' && <ProjectsView />}
+                {activeTab === 'not-found' && (
+                  <NotFoundView
+                    requestedPath={notFoundPath}
+                    onNavigate={(tab) => {
+                      window.history.pushState(null, '', import.meta.env.BASE_URL || '/');
+                      handleSelectTab('mod-home', tab);
+                    }}
+                  />
+                )}
               </div>
             </main>
           </div>

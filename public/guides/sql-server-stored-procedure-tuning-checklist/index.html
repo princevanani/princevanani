@@ -36,11 +36,11 @@
 </head>
 <body>
 <main>
-<nav class="site" aria-label="Site"><a href="/">Home</a> · <a href="/about/">About</a> · <a href="/#case-studies">Case studies</a> · <a href="/#projects">Projects</a> · <a href="https://github.com/princevanani" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/princevanani/" rel="me">LinkedIn</a></nav>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#guides">Guides</a> › Stored procedure tuning</nav>
+<nav class="site" aria-label="Site"><a href="/princevanani/">Home</a> · <a href="/princevanani/about/">About</a> · <a href="/princevanani/#case-studies">Case studies</a> · <a href="/princevanani/#projects">Projects</a> · <a href="https://github.com/princevanani" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/princevanani/" rel="me">LinkedIn</a></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/princevanani/">Home</a> › <a href="/princevanani/#guides">Guides</a> › Stored procedure tuning</nav>
 <article>
 <h1>SQL Server Stored Procedure Tuning Checklist for Production ERP Databases</h1>
-<p><em>By <a href="/about/">Prince Vanani</a>, Database Developer &amp; ERP Systems Architect</em></p>
+<p><em>By <a href="/princevanani/about/">Prince Vanani</a>, Database Developer &amp; ERP Systems Architect</em></p>
 <h2>How do you speed up a slow SQL Server stored procedure without changing production table structures?</h2>
 <p class="tldr"><strong>Short answer:</strong> Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.</p>
 <h2>The checklist</h2>
@@ -56,10 +56,10 @@
 <li><strong>Keep the change production-safe.</strong> Avoid altering permanent table structures on a live system. Test on a copy, and confirm the rewritten procedure returns the same results (row counts and checksums) as the original.</li>
 <li><strong>Re-measure and record the result.</strong> Compare duration, reads and the plan against the baseline and write down the before/after numbers.</li>
 </ol>
-<h2>Worked examples</h2><ul><li><a href="/case-studies/erp-inventory-sync-3h50m-to-9-minutes-sql-server/">Cutting a Nightly ERP Inventory Sync from 3h50m to 9–18 Minutes in SQL Server</a>: 3h 50m nightly sync → 9–18m nightly sync</li><li><a href="/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/">Tuning a Live SQL Server ERP Query from 2.5 Minutes to 300 ms: SARGable Predicates and Scalar UDF Removal</a>: 2.5 min live query → 300 ms live query</li></ul>
+<h2>Worked examples</h2><ul><li><a href="/princevanani/case-studies/erp-inventory-sync-3h50m-to-9-minutes-sql-server/">Cutting a Nightly ERP Inventory Sync from 3h50m to 9–18 Minutes in SQL Server</a>: 3h 50m nightly sync → 9–18m nightly sync</li><li><a href="/princevanani/case-studies/sql-server-query-tuning-2-5-minutes-to-300ms/">Tuning a Live SQL Server ERP Query from 2.5 Minutes to 300 ms: SARGable Predicates and Scalar UDF Removal</a>: 2.5 min live query → 300 ms live query</li></ul>
 </article>
 <footer>
-<p>Written by <a href="/about/">Prince Vanani</a> — Database Developer &amp; ERP Systems Architect, Ahmedabad, Gujarat, India. <a href="https://github.com/princevanani" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/princevanani/" rel="me">LinkedIn</a> · <a href="mailto:vananiprince820@gmail.com">Email</a></p>
+<p>Written by <a href="/princevanani/about/">Prince Vanani</a> — Database Developer &amp; ERP Systems Architect, Ahmedabad, Gujarat, India. <a href="https://github.com/princevanani" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/princevanani/" rel="me">LinkedIn</a> · <a href="mailto:vananiprince820@gmail.com">Email</a></p>
 <p>Client data, schemas and records are anonymized; SQL shown is a sanitized concept pattern.</p>
 </footer>
 </main>

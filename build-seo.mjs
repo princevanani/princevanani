@@ -25,6 +25,14 @@ const dataPath = resolve(arg('data', './src/data/portfolioData.ts'));
 const outDir = resolve(arg('out', './public'));
 const indexPath = resolve(arg('index', './index.html'));
 const SITE = (config.siteUrl).replace(/\/+$/, '');
+const BASE_PATH = (() => {
+  try {
+    return new URL(SITE).pathname.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+})();
+const route = (p = '/') => `${BASE_PATH}${p.startsWith('/') ? p : `/${p}`}`;
 const TODAY = new Date().toISOString().slice(0, 10);
 
 if (/YOUR-DOMAIN/i.test(SITE)) {
@@ -191,7 +199,7 @@ const homeBody = `
     <section id="about"><h2>About ${esc(PROFILE.name)}</h2>
       <p><strong>${esc(ABOUT.headline)}</strong></p>
 ${ABOUT.paragraphs.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
-      <p><a href="/about/">Read the full About page</a></p>
+      <p><a href="${route('/about/')}">Read the full About page</a></p>
     </section>
     <section id="impact"><h2>Key results</h2><ul>
 ${KPI_METRICS.map((k) => `      <li><strong>${esc(k.label)}:</strong> ${esc(k.value)} — ${esc(k.sub)}</li>`).join('\n')}
@@ -200,10 +208,10 @@ ${KPI_METRICS.map((k) => `      <li><strong>${esc(k.label)}:</strong> ${esc(k.va
 ${EXPERIENCES.map((e) => `      <article><h3>${esc(e.role)} — ${esc(e.company)}</h3><p>${esc(e.period)} · ${esc(e.location)} · ${esc(e.erpFocus)}</p><ul>${e.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></article>`).join('\n')}
     </section>
     <section id="case-studies"><h2>ERP &amp; SQL Server case studies</h2>
-${cases.map((c) => `      <article><h3><a href="/case-studies/${c.slug}/">${esc(c.title)}</a></h3><p><strong>${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</strong> (${esc(c.improvementPct)}) · ${esc(c.module)} · ${esc(c.erpSystem)}${c.employer ? ` · ${esc(c.employer)}${c.period ? `, ${esc(c.period)}` : ''}` : ''}${c.client ? ` · Client: ${esc(c.client)}` : ''}</p><p>${esc(c.problem)}</p></article>`).join('\n')}
+${cases.map((c) => `      <article><h3><a href="${route(`/case-studies/${c.slug}/`)}">${esc(c.title)}</a></h3><p><strong>${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</strong> (${esc(c.improvementPct)}) · ${esc(c.module)} · ${esc(c.erpSystem)}${c.employer ? ` · ${esc(c.employer)}${c.period ? `, ${esc(c.period)}` : ''}` : ''}${c.client ? ` · Client: ${esc(c.client)}` : ''}</p><p>${esc(c.problem)}</p></article>`).join('\n')}
     </section>
 ${guides.length ? `    <section id="guides"><h2>Guides</h2><ul>
-${guides.map((g) => `      <li><a href="/guides/${g.slug}/">${esc(g.title)}</a>: ${esc(g.summary)}</li>`).join('\n')}
+${guides.map((g) => `      <li><a href="${route(`/guides/${g.slug}/`)}">${esc(g.title)}</a>: ${esc(g.summary)}</li>`).join('\n')}
     </ul></section>
 ` : ''}    <section id="projects"><h2>Projects</h2><ul>
 ${PROJECTS.map((p) => `      <li><strong>${p.githubUrl ? `<a href="${p.githubUrl}">${esc(p.name)}</a>` : esc(p.name)}</strong> (${esc(p.category)}, ${esc(p.status)}): ${esc(p.summary)} ${esc(p.impact)} Stack: ${esc(p.stack)}.</li>`).join('\n')}
@@ -221,9 +229,9 @@ ${faqItems.map((f) => `      <h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('\n')
 const homeHead = headTags({ title: config.homeTitle, description: config.homeDescription, canonical: URL_HOME, type: 'profile', extraLd: [homeGraph] });
 
 // ── Case study pages ─────────────────────────────────────────
-const siteNav = (here = '') => `<nav class="site" aria-label="Site"><a href="/"${here === 'home' ? ' aria-current="page"' : ''}>Home</a> · <a href="/about/"${here === 'about' ? ' aria-current="page"' : ''}>About</a> · <a href="/#case-studies">Case studies</a> · <a href="/#projects">Projects</a> · <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a></nav>`;
+const siteNav = (here = '') => `<nav class="site" aria-label="Site"><a href="${route('/')}"${here === 'home' ? ' aria-current="page"' : ''}>Home</a> · <a href="${route('/about/')}"${here === 'about' ? ' aria-current="page"' : ''}>About</a> · <a href="${route('/#case-studies')}">Case studies</a> · <a href="${route('/#projects')}">Projects</a> · <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a></nav>`;
 const footerHtml = `<footer>
-<p>Written by <a href="/about/">${esc(PROFILE.name)}</a> — ${esc(PROFILE.title)}, ${esc(PROFILE.location)}. <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">Email</a></p>
+<p>Written by <a href="${route('/about/')}">${esc(PROFILE.name)}</a> — ${esc(PROFILE.title)}, ${esc(PROFILE.location)}. <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">Email</a></p>
 <p>Client data, schemas and records are anonymized; SQL shown is a sanitized concept pattern.</p>
 </footer>`;
 const pageShell = ({ title, description, canonical, type, ld: ldDocs, body }) => `<!doctype html>
@@ -278,10 +286,10 @@ ${headTags({ title: c.seoTitle, description: desc, canonical: c.url, type: 'arti
 <body>
 <main>
 ${siteNav()}
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#case-studies">Case studies</a> › ${esc(c.code)}</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${route('/')}">Home</a> › <a href="${route('/#case-studies')}">Case studies</a> › ${esc(c.code)}</nav>
 <article>
 <h1>${esc(c.title)}</h1>
-<p><em>${esc(c.code)} · ${esc(c.module)} · ${esc(c.erpSystem)} · by <a href="/about/">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
+<p><em>${esc(c.code)} · ${esc(c.module)} · ${esc(c.erpSystem)} · by <a href="${route('/about/')}">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
 ${c.employer ? `<p><strong>${deliveredLabel(c)}:</strong> ${esc(c.employer)}${c.period ? ` · ${esc(c.period)}` : ''}${c.client ? ` · <strong>Client:</strong> ${esc(c.client)}` : ''}</p>` : ''}
 ${c.question ? `<h2>${esc(c.question)}</h2>` : ''}
 <p class="tldr"><strong>Short answer:</strong> ${esc(c.summary || `${c.title} — result: ${c.beforeMetric} → ${c.afterMetric} (${c.improvementPct}). ${c.businessValue}`)}</p>
@@ -298,11 +306,11 @@ ${c.sanitizedSqlConcept ? `<h2>Sanitized SQL pattern</h2>
 <pre><code class="language-sql">${esc(c.sanitizedSqlConcept)}</code></pre>` : ''}
 </article>
 <aside><h2>More case studies</h2><ul>
-${related.map((o) => `<li><a href="/case-studies/${o.slug}/">${esc(o.title)}</a></li>`).join('\n')}
+${related.map((o) => `<li><a href="${route(`/case-studies/${o.slug}/`)}">${esc(o.title)}</a></li>`).join('\n')}
 </ul>
-${guides.filter((g) => g.relatedCaseIds?.includes(c.id)).map((g) => `<p>Related guide: <a href="/guides/${g.slug}/">${esc(g.title)}</a></p>`).join('\n')}</aside>
+${guides.filter((g) => g.relatedCaseIds?.includes(c.id)).map((g) => `<p>Related guide: <a href="${route(`/guides/${g.slug}/`)}">${esc(g.title)}</a></p>`).join('\n')}</aside>
 <footer>
-<p>Written by <a href="/">${esc(PROFILE.name)}</a> — ${esc(PROFILE.title)}, ${esc(PROFILE.location)}. <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">Email</a></p>
+<p>Written by <a href="${route('/')}">${esc(PROFILE.name)}</a> — ${esc(PROFILE.title)}, ${esc(PROFILE.location)}. <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">Email</a></p>
 <p>Client data, schemas and records are anonymized; SQL shown is a sanitized concept pattern.</p>
 </footer>
 </main>
@@ -348,7 +356,7 @@ ${(ABOUT.clients || []).length ? `<h2>Clients worked with</h2>\n<ul>${ABOUT.clie
 <h2>Experience trail</h2>
 <ul>${EXPERIENCES.map((e) => `<li><strong>${esc(e.company)}</strong>, ${esc(e.role)} (${esc(e.period)}): ${esc(e.keyImpact)}</li>`).join('')}</ul>
 <h2>Case studies</h2>
-<ul>${cases.map((c) => `<li><a href="/case-studies/${c.slug}/">${esc(c.title)}</a>${c.employer ? ` (${esc(c.employer)}${c.period ? `, ${esc(c.period)}` : ''}${c.client ? `; client: ${esc(c.client)}` : ''})` : ''}</li>`).join('')}</ul>
+<ul>${cases.map((c) => `<li><a href="${route(`/case-studies/${c.slug}/`)}">${esc(c.title)}</a>${c.employer ? ` (${esc(c.employer)}${c.period ? `, ${esc(c.period)}` : ''}${c.client ? `; client: ${esc(c.client)}` : ''})` : ''}</li>`).join('')}</ul>
 <h2>Contact</h2>
 <p><a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="${PROFILE.github}" rel="me">GitHub</a></p>
 </article>`,
@@ -380,17 +388,17 @@ function guidePage(g) {
     title: g.seoTitle, description: desc, canonical: g.url, type: 'article',
     ld: [{ '@context': 'https://schema.org', '@graph': [personNode, websiteNode, article, howto, crumbs] }],
     body: `${siteNav()}
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#guides">Guides</a> › Stored procedure tuning</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${route('/')}">Home</a> › <a href="${route('/#guides')}">Guides</a> › Stored procedure tuning</nav>
 <article>
 <h1>${esc(g.title)}</h1>
-<p><em>By <a href="/about/">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
+<p><em>By <a href="${route('/about/')}">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
 <h2>${esc(g.question)}</h2>
 <p class="tldr"><strong>Short answer:</strong> ${esc(g.summary)}</p>
 <h2>The checklist</h2>
 <ol>
 ${g.steps.map((st) => `<li><strong>${esc(st.name)}.</strong> ${esc(st.detail)}</li>`).join('\n')}
 </ol>
-${related.length ? `<h2>Worked examples</h2><ul>${related.map((c) => `<li><a href="/case-studies/${c.slug}/">${esc(c.title)}</a>: ${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</li>`).join('')}</ul>` : ''}
+${related.length ? `<h2>Worked examples</h2><ul>${related.map((c) => `<li><a href="${route(`/case-studies/${c.slug}/`)}">${esc(c.title)}</a>: ${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</li>`).join('')}</ul>` : ''}
 </article>`,
   });
 }

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Redirecting…</title>
+  <script>
+    (function () {
+      var base = '/princevanani';
+      var fullPath = window.location.pathname + window.location.search + window.location.hash;
+      try {
+        sessionStorage.setItem('spa_redirect', fullPath);
+      } catch (e) {}
+      window.location.replace(base + '/');
+    })();
+  </script>
+</head>
+<body></body>
+</html>
