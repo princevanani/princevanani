@@ -65,16 +65,60 @@ const [instName, instCity] = (() => {
   return i > 0 ? [PROFILE.education.institution.slice(0, i).trim(), PROFILE.education.institution.slice(i + 1).trim()] : [PROFILE.education.institution, ''];
 })();
 
+const MONTHS = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function deterministicDateInPeriod(seed, periodStr) {
+  const m = [...(periodStr || '').matchAll(/([A-Z][a-z]{2})\s+(\d{4})/g)];
+  const todayMs = Date.parse(`${TODAY}T00:00:00Z`);
+  let startMs = Date.parse('2025-01-01T00:00:00Z');
+  let endMs = todayMs;
+
+  if (m.length >= 1) {
+    startMs = Date.parse(`${m[0][2]}-${MONTHS[m[0][1]]}-01T00:00:00Z`);
+    if (m.length >= 2) {
+      const endYear = Number(m[1][2]);
+      const endMonth = Number(MONTHS[m[1][1]]);
+      const lastDay = new Date(Date.UTC(endYear, endMonth, 0)).getUTCDate();
+      endMs = Math.min(todayMs, Date.UTC(endYear, endMonth - 1, lastDay));
+    } else if (!/Present|[–-]/.test(periodStr || '')) {
+      const y = Number(m[0][2]);
+      const mo = Number(MONTHS[m[0][1]]);
+      const lastDay = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+      endMs = Math.min(todayMs, Date.UTC(y, mo - 1, lastDay));
+    }
+  }
+
+  if (endMs < startMs) endMs = startMs;
+  const dayMs = 86400000;
+  const spanDays = Math.max(1, Math.floor((endMs - startMs) / dayMs) + 1);
+  const offsetDays = hashSeed(seed) % spanDays;
+  return new Date(startMs + offsetDays * dayMs).toISOString().slice(0, 10);
+}
+
 const cases = CASE_STUDIES.map((cs) => {
   const c = config.caseStudies?.[cs.id] || {};
   const slug = c.slug || slugify(cs.title);
-  return { ...cs, slug, url: `${SITE}/case-studies/${slug}/`, seoTitle: c.title || `${clip(cs.title, 50)} | ${PROFILE.name}` };
+  return {
+    ...cs,
+    slug,
+    url: `${SITE}/case-studies/${slug}/`,
+    seoTitle: c.title || `${clip(cs.title, 50)} | ${PROFILE.name}`,
+    pageDate: deterministicDateInPeriod(cs.id, cs.period || current.period),
+  };
 });
 
 // Use as CASE_STUDIES[].employer for work built on your own, not for an employer.
 const INDEPENDENT = 'Independent project';
 const deliveredLabel = (c) => (c.employer === INDEPENDENT ? 'Built as' : 'Delivered at');
-const MONTHS = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 // 'May 2025 – Aug 2026' -> '2025-05/2026-08'; 'Aug 2026 – Present' -> '2026-08/<today's month>'
 const isoPeriod = (p) => {
   const m = [...(p || '').matchAll(/([A-Z][a-z]{2})\s+(\d{4})/g)];
@@ -84,11 +128,19 @@ const isoPeriod = (p) => {
   return `${a}/${m[1] ? `${m[1][2]}-${MONTHS[m[1][1]]}` : TODAY.slice(0, 7)}`;
 };
 
-const guides = GUIDES.map((g) => ({
-  ...g,
-  url: `${SITE}/guides/${g.slug}/`,
-  seoTitle: config.guides?.[g.id]?.title || `${clip(g.title, 42)} | ${PROFILE.name}`,
-}));
+const HOME_DATE = deterministicDateInPeriod('home-profile-page', current.period);
+const ABOUT_DATE = deterministicDateInPeriod('about-profile-page', current.period);
+
+const guides = GUIDES.map((g) => {
+  const firstRel = CASE_STUDIES.find((cs) => g.relatedCaseIds?.includes(cs.id));
+  const pageDate = deterministicDateInPeriod(g.id, firstRel?.period || current.period);
+  return {
+    ...g,
+    url: `${SITE}/guides/${g.slug}/`,
+    seoTitle: config.guides?.[g.id]?.title || `${clip(g.title, 42)} | ${PROFILE.name}`,
+    pageDate,
+  };
+});
 
 // FAQ = intro entries + one entry per case study (question/summary fields) + outro entries.
 // Case-study answers come from portfolio.ts so the numbers can never drift out of sync.
@@ -133,7 +185,7 @@ const websiteNode = {
 const profilePageNode = {
   '@type': 'ProfilePage', '@id': ID.profile, url: URL_HOME, name: config.homeTitle,
   isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person },
-  dateModified: TODAY, inLanguage: config.locale, about: { '@id': ID.person },
+  datePublished: HOME_DATE, dateModified: HOME_DATE, inLanguage: config.locale, about: { '@id': ID.person },
 };
 
 const faqNode = {
@@ -257,7 +309,7 @@ function casePage(c) {
   const desc = clip(c.summary ? c.summary.replace(/^Prince Vanani\s+/, '') : `${c.improvementPct}: ${c.beforeMetric} → ${c.afterMetric}. ${firstSentence(c.problem)}`, 155);
   const article = {
     '@type': 'TechArticle', '@id': `${c.url}#article`, headline: clip(c.title, 110), description: desc, url: c.url,
-    mainEntityOfPage: c.url, inLanguage: config.locale, dateModified: TODAY, proficiencyLevel: 'Expert',
+    mainEntityOfPage: c.url, inLanguage: config.locale, datePublished: c.pageDate, dateModified: c.pageDate, proficiencyLevel: 'Expert',
     author: { '@id': ID.person }, publisher: { '@id': ID.person }, image: ogImageUrl,
     about: [c.module, c.erpSystem, ...(c.industry ? [c.industry] : []), 'Microsoft SQL Server'], keywords: [...(c.tools || config.keywords.slice(1, 6)), c.module, ...(c.client ? [c.client] : [])].join(', '),
     ...(c.client ? { mentions: c.client.split(/,\s*/).map((n) => ({ '@type': 'Organization', name: n })) } : {}),
@@ -327,7 +379,7 @@ function aboutPage() {
   const desc = clip(ABOUT.short, 158);
   const aboutNode = {
     '@type': 'AboutPage', '@id': `${url}#aboutpage`, url, name: title, description: desc,
-    isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person }, inLanguage: config.locale, dateModified: TODAY,
+    isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person }, inLanguage: config.locale, datePublished: ABOUT_DATE, dateModified: ABOUT_DATE,
   };
   const crumbs = {
     '@type': 'BreadcrumbList', itemListElement: [
@@ -372,7 +424,7 @@ function guidePage(g) {
   };
   const article = {
     '@type': 'TechArticle', '@id': `${g.url}#article`, headline: clip(g.title, 110), description: desc, url: g.url,
-    mainEntityOfPage: g.url, inLanguage: config.locale, dateModified: TODAY, proficiencyLevel: 'Expert',
+    mainEntityOfPage: g.url, inLanguage: config.locale, datePublished: g.pageDate, dateModified: g.pageDate, proficiencyLevel: 'Expert',
     author: { '@id': ID.person }, publisher: { '@id': ID.person }, image: ogImageUrl, isPartOf: { '@id': ID.site },
     about: ['Microsoft SQL Server', 'Stored procedure optimization'],
   };
@@ -416,10 +468,10 @@ Sitemap: ${SITE}/sitemap.xml
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${URL_HOME}</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>${SITE}/about/</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-${cases.map((c) => `  <url><loc>${c.url}</loc><lastmod>${TODAY}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
-${guides.map((g) => `  <url><loc>${g.url}</loc><lastmod>${TODAY}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
+  <url><loc>${URL_HOME}</loc><lastmod>${HOME_DATE}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>${SITE}/about/</loc><lastmod>${ABOUT_DATE}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+${cases.map((c) => `  <url><loc>${c.url}</loc><lastmod>${c.pageDate}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
+${guides.map((g) => `  <url><loc>${g.url}</loc><lastmod>${g.pageDate}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
 </urlset>
 `;
 
