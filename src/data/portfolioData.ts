@@ -20,6 +20,29 @@ export interface ProjectRow {
   summary: string;
   impact: string;
   githubUrl?: string;
+  // ── Detail view (optional). Used by the project detail page and the SEO generator ──
+  /** URL slug for the project page, e.g. 'easybooks-openlogic-erp'. */
+  slug?: string;
+  /** One line: what it is and who it is for. */
+  tagline?: string;
+  /** 2–4 self-contained sentences. */
+  overview?: string;
+  /** The problem it solves. */
+  problem?: string;
+  /** Who uses it. */
+  audience?: string;
+  /** Key capabilities, one short line each. */
+  features?: string[];
+  /** Outcomes you can stand behind; skip anything you cannot back up. */
+  outcomes?: string[];
+  /** Employer, or 'Independent project'. */
+  builtAt?: string;
+  /** e.g. 'May 2026' or 'Oct 2024 – Apr 2025'. Leave empty if unknown. */
+  period?: string;
+  /** Clients you may name publicly. */
+  clients?: string[];
+  /** CASE_STUDIES ids to link from this project. */
+  relatedCaseIds?: string[];
 }
 
 export interface CaseStudy {
@@ -68,6 +91,7 @@ export interface CaseStudy {
   industry?: string;
   /** Technologies and techniques used (shown as keywords). */
   tools?: string[];
+  lastModified: string;
 }
 
 export interface SkillRow {
@@ -86,6 +110,7 @@ export interface Guide {
   summary: string;
   steps: { name: string; detail: string }[];
   relatedCaseIds: string[];
+  lastModified: string;
 }
 
 export interface AboutSection {
@@ -100,6 +125,7 @@ export interface AboutSection {
   /** Clients you may name publicly. */
   clients: string[];
   approach: string[];
+  lastModified?: string;
 }
 
 export const PROFILE = {
@@ -125,7 +151,8 @@ export const PROFILE = {
   shortBio:
     'Prince Vanani is a database developer and ERP systems architect in Ahmedabad, Gujarat, India, specializing in SQL Server performance tuning, stored procedure optimization, FIFO inventory costing, intercompany accounting and SQL Server Database Mirroring for high-volume ERP systems.',
   summary:
-    'Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He designs, fixes and tunes high-volume ERP databases on Microsoft SQL Server: stored procedure and query optimization, FIFO inventory costing, multi-company (intercompany) accounting, receivables reconciliation and SQL Server Database Mirroring. In production he has cut a nightly inventory-sync stored procedure from 3 hours 50 minutes to 9–18 minutes and a live ERP query from 2.5 minutes to 300 ms, and corrected an 8-year inventory stock and valuation mismatch. He also builds backend APIs in Python, FastAPI and Node.js. For clients of Safal Infosoft he developed customized ERP systems (all modules for Ecoplast, a trading ERP for AAA Hydraulics) and fixed costing and reconciliation problems at Narayan Powertech and others.',
+    'Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He designs, fixes and tunes high-volume ERP databases on Microsoft SQL Server: stored procedure and query optimization, FIFO inventory costing, multi-company (intercompany) accounting, receivables reconciliation and SQL Server Database Mirroring. In production he has cut a nightly inventory-sync stored procedure from 3 hours 50 minutes to 9–18 minutes and a live ERP query from 2.5 minutes to 300 ms, and corrected an 8-year inventory mismatch of more than 100 million in value and 50,000 in quantity to 100% FIFO accuracy. He also builds backend APIs in Python, FastAPI and Node.js. For clients of Safal Infosoft he developed customized ERP systems (all modules for Ecoplast, a trading ERP for AAA Hydraulics) and fixed costing and reconciliation problems at Narayan Powertech and others.',
+  lastModified: '2026-12-07',
 };
 
 export const ABOUT: AboutSection = {
@@ -134,7 +161,7 @@ export const ABOUT: AboutSection = {
     'Prince Vanani is a Database Developer and ERP Systems Architect from Ahmedabad, India. He builds customized ERP systems for manufacturing and trading clients, tunes stored procedures, and fixes costing and accounting logic such as FIFO, intercompany postings and outstanding reconciliation.',
   paragraphs: [
     'Prince Vanani is a Database Developer and ERP Systems Architect based in Ahmedabad, Gujarat, India. He holds a B.E. in Computer Engineering from L.J. Institute of Engineering and Technology (2023) and has worked in software and database engineering since January 2023: industrial monitoring, data logging and a production reporting system for Banas Dairy at Arastu Systems; a supply-management solution for the unorganized water-capsule industry and REST APIs at Digiflutters; client ERP systems at Safal Infosoft; and production SQL Server performance and high availability at Axone Infotech.',
-    'At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) for clients, including all modules for Ecoplast, a plastic-film manufacturer, and a trading ERP for AAA Hydraulics. For Ecoplast he also solved roll-packing tracking, intercompany and outstanding-reconciliation problems. For Narayan Powertech he diagnosed an 8-year inventory mismatch of more than 100 million in value and 50,000 in quantity, caused by backdated entries, cursor loops and zero-rate transactions, and re-ran FIFO across all Vouchers to 100% accuracy, then added overhead and variable costing, sales-order-wise opening stock and entry validations. He also resolved issues for Ethical Energies, Annkoot Agrofoods and Starpipes.',
+    'At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) for clients, including all modules for Ecoplast, a plastic-film manufacturer, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics. For Ecoplast he also solved roll-packing tracking, intercompany and outstanding-reconciliation problems. For Narayan Powertech he diagnosed an 8-year inventory mismatch of more than 100 million in value and 50,000 in quantity, caused by backdated entries, cursor loops and zero-rate transactions, and re-ran FIFO across all Vouchers to 100% accuracy, then added overhead and variable costing, sales-order-wise opening stock and entry validations. He also resolved issues for Ethical Energies, Annkoot Agrofoods and Starpipes.',
     'His work centers on the problems that make ERP systems slow or untrustworthy: procedures that run for hours, FIFO stock rates that drift from real purchase batches, supplier invoices booked in one company and paid by another, outstanding balances that never reconcile, and stock that goes missing when earlier entries are edited. He fixes these in production, without altering permanent table structures, and measures every change with execution plans and before/after numbers. Alongside client work he builds tools such as a SQL Server monitoring suite, form-automation products and a configurable ERP platform.',
   ],
   factsAtGlance: [
@@ -143,7 +170,7 @@ export const ABOUT: AboutSection = {
     { label: 'Based in', value: 'Ahmedabad, Gujarat, India' },
     { label: 'Current employer', value: 'Axone Infotech, Surat (since Aug 2026)' },
     { label: 'Previous', value: 'Safal Infosoft (May 2025 – Aug 2026), Digiflutters (Oct 2024 – Apr 2025), Arastu Systems (Jan 2023 – Oct 2024)' },
-    { label: 'Client ERP work (via Safal Infosoft)', value: 'Ecoplast, AAA Hydraulics, Narayan Powertech, Ethical Energies, Annkoot Agrofoods, Starpipes' },
+    { label: 'Client ERP work (via Safal Infosoft)', value: 'Ecoplast, AAA Hydraulics, Elite Electronics, Narayan Powertech, Ethical Energies, Annkoot Agrofoods, Starpipes' },
     { label: 'Primary stack', value: 'Microsoft SQL Server, T-SQL; Python, FastAPI, Node.js, ASP.NET Core; React, TypeScript' },
     { label: 'Education', value: 'B.E. Computer Engineering, L.J. Institute of Engineering and Technology (2023, 8.15 CGPA)' },
     { label: 'Contact', value: 'vananiprince820@gmail.com' },
@@ -166,12 +193,13 @@ export const ABOUT: AboutSection = {
     'Industrial monitoring and IoT',
     'Water-capsule supply',
   ],
-  clients: ['Ecoplast', 'AAA Hydraulics', 'Narayan Powertech', 'Ethical Energies', 'Annkoot Agrofoods', 'Starpipes', 'Banas Dairy'],
+  clients: ['Ecoplast', 'AAA Hydraulics', 'Elite Electronics', 'Narayan Powertech', 'Ethical Energies', 'Annkoot Agrofoods', 'Starpipes', 'Banas Dairy'],
   approach: [
     'Make changes production-safe: optimize and fix live systems without altering permanent production table structures.',
     'Measure first and last: use execution plans and record before/after numbers for every optimization.',
     'Share what was learned: sanitized SQL patterns and written case studies; client data and schemas are always anonymized.',
   ],
+  lastModified: '2026-12-07',
 };
 
 export const KPI_METRICS = [
@@ -222,9 +250,9 @@ export const EXPERIENCES: ExperienceRow[] = [
     period: 'May 2025 – Aug 2026',
     isCurrent: false,
     erpFocus: 'Client ERP implementations on OpenLogic ERP (DataNote & FormEzy): SQL Server & backend integration',
-    keyImpact: 'Customized ERPs for Ecoplast and AAA Hydraulics; 8-year stock-valuation mismatch fixed at Narayan Powertech; query runtime down 30–45%, ~25% fewer production data incidents',
+    keyImpact: 'Customized ERPs for Ecoplast, AAA Hydraulics and Elite Electronics; 8-year stock-valuation mismatch fixed at Narayan Powertech; query runtime down 30–45%, ~25% fewer production data incidents',
     highlights: [
-      'Developed a customized ERP covering all modules for Ecoplast, a plastic-film manufacturer, and a customized trading ERP for AAA Hydraulics, built to each client’s requirements on the OpenLogic ERP.',
+      'Developed a customized ERP covering all modules for Ecoplast, a plastic-film manufacturer, a customized trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics, each built to the client’s requirements on Safal’s DataNote and FormEzy products.',
       'Ecoplast: built roll-packing missing-roll detection and safe rollback tracking, intercompany stock, billing and tax posting, and a reconciliation engine for years of unorganized outstanding balances.',
       'Narayan Powertech: found and corrected an 8-year inventory mismatch (100 million+ in value, 50,000+ in quantity) to 100% FIFO accuracy by re-running FIFO across all Vouchers, then added overhead and variable costs to finished-goods rates, proper raw-material and job-work rates, sales-order-wise opening stock and validations.',
       'Resolved ERP and database issues for clients including Ethical Energies, Annkoot Agrofoods and Starpipes.',
@@ -313,6 +341,7 @@ FROM #TempStockLedger;`,
       { step: 'FIFO Layer Matching', before: 'Nested Cursor (O(N²) row-by-row)', after: 'Window Aggregate + Merge Join (O(N log N))' },
       { step: 'Total Elapsed Time', before: '3 hours 50 minutes', after: '9–18 minutes' },
     ],
+    lastModified: '2026-10-24',
   },
   {
     id: 'cs-sp-tuning',
@@ -346,6 +375,7 @@ GROUP BY PartyId;`,
     executionPlanComparison: [
       { step: 'Live ERP Query', before: '2.5 minutes (Table Scan + Scalar UDF)', after: '300 milliseconds (Index Seek)' },
     ],
+    lastModified: '2026-09-13',
   },
   {
     id: 'cs-mirroring',
@@ -381,6 +411,7 @@ ALTER DATABASE ERP_DB SET PARTNER = 'TCP://mirror.example.local:5022';
       { step: 'High availability', before: 'Single-node risk', after: 'Principal + mirror pair' },
       { step: 'Disaster recovery', before: 'No automated DR failover', after: 'Synchronized mirror copy ready for failover' },
     ],
+    lastModified: '2026-10-06',
   },
 
   // ───────────────────────── Safal Infosoft (May 2025 – Aug 2026) ─────────────────────────
@@ -420,6 +451,7 @@ LEFT JOIN dbo.RollStageLedger d ON d.RollId = r.RollId AND d.IsReversed = 0;`,
       { step: 'Edit / Rollback Safety', before: 'Silent overwrite corrupting downstream stock', after: 'State-guarded cascading rollback' },
       { step: 'Missing Roll Audit', before: 'Discovered only during physical count', after: 'Real-time exception report' },
     ],
+    lastModified: '2026-02-12',
   },
   {
     id: 'cs-intercompany',
@@ -464,6 +496,7 @@ END CATCH;`,
       { step: 'Entity Voucher Sync', before: 'Manual Excel reconciliation at month-end', after: 'Atomic SQL Transaction (< 120ms)' },
       { step: 'Tax & Outstanding View', before: 'Split / orphaned balances across entities', after: 'Unified Intercompany Clearing Ledger' },
     ],
+    lastModified: '2026-03-07',
   },
   {
     id: 'cs-outstanding',
@@ -507,6 +540,7 @@ FROM dbo.vw_PartyLedgerKnockoff;`,
       { step: 'Historical Knockoff', before: 'Unlinked invoices + ghost 0.60 residuals', after: 'Chronological FIFO + Advance Carry-Forward' },
       { step: 'Aging Report Accuracy', before: 'Distorted 3–4 year balances', after: 'Audit-verified party statements' },
     ],
+    lastModified: '2026-04-19',
   },
   {
     id: 'cs-fifo-drift',
@@ -556,6 +590,7 @@ ORDER BY ItemId, GrnDate, GrnId;`,
       { step: 'Current inventory', before: 'Stock and value mismatched for 8 years', after: 'Current inventory at 100% FIFO accuracy' },
       { step: 'Wrong entries', before: 'Accepted silently', after: 'Blocked by dynamic validations' },
     ],
+    lastModified: '2026-05-28',
   },
   {
     id: 'cs-costing-sales-order-stock',
@@ -595,6 +630,7 @@ FROM dbo.ProductionCostSummary AS p;`,
       { step: 'Opening stock', before: 'Item-wise logic', after: 'Sales-order-wise logic' },
       { step: 'Dispatched orders', before: 'Dispatched against other orders; still shown open', after: 'Dispatch corrected; orders close correctly' },
     ],
+    lastModified: '2026-07-16',
   },
   {
     id: 'cs-openlogic-erp-delivery',
@@ -602,10 +638,10 @@ FROM dbo.ProductionCostSummary AS p;`,
     title: 'Delivering Customized ERPs on the OpenLogic ERP: All Modules for a Plastic-Film Manufacturer and a Trading ERP',
     question: 'How do you build a customized ERP covering all modules for a plastic-film manufacturer and a trading company?',
     summary:
-      'At Safal Infosoft, Prince Vanani developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) to each client’s requirements: all modules for Ecoplast, a plastic-film manufacturer, and a trading ERP for AAA Hydraulics, and he fixed ERP issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes.',
+      'At Safal Infosoft, Prince Vanani developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) to each client’s requirements: all modules for Ecoplast, a plastic-film manufacturer, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics, and he fixed ERP issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes.',
     industry: 'Manufacturing and trading ERP',
     tools: ['SQL Server', 'T-SQL', 'OpenLogic ERP', 'DataNote', 'FormEzy', 'Custom ERP development'],
-    client: 'Ecoplast, AAA Hydraulics',
+    client: 'Ecoplast, AAA Hydraulics, Elite Electronics',
     employer: 'Safal Infosoft',
     period: 'May 2025 – Aug 2026',
     erpSystem: 'Custom OpenLogic ERP (DataNote / FormEzy)',
@@ -617,13 +653,15 @@ FROM dbo.ProductionCostSummary AS p;`,
       'Manufacturing and trading clients each needed an ERP tailored to their own processes rather than a generic package.',
     rootCause: 'Each business has its own workflows, modules and reporting needs, so a one-size-fits-all configuration does not fit.',
     solution:
-      'Developed customized ERPs on the OpenLogic ERP as per each client’s requirements: all modules for Ecoplast and a trading ERP for AAA Hydraulics, with SQL Server and T-SQL as the core logic layer.',
+      'Developed customized ERPs on the OpenLogic ERP as per each client’s requirements: all modules for Ecoplast, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics, with SQL Server and T-SQL as the core logic layer.',
     businessValue: 'Each client received an ERP built around its own processes, including the roll-packing, intercompany and outstanding-reconciliation solutions described in the related case studies.',
     sanitizedSqlConcept: '',
     executionPlanComparison: [
       { step: 'Plastic-film manufacturer (Ecoplast)', before: 'Client-specific manufacturing requirements', after: 'Customized ERP covering all modules' },
       { step: 'Trading company (AAA Hydraulics)', before: 'Client-specific trading requirements', after: 'Customized trading ERP' },
+      { step: 'Elite Electronics', before: 'Client-specific requirements', after: 'Customized ERP' },
     ],
+    lastModified: '2026-08-13',
   },
 
   // ───────────────────────── Digiflutters (Oct 2024 – Apr 2025) ─────────────────────────
@@ -644,16 +682,18 @@ FROM dbo.ProductionCostSummary AS p;`,
     afterMetric: 'Real-time stock, order and delivery tracking',
     improvementPct: 'Manual Errors Eliminated',
     problem:
-      'An unorganized water-capsule supply business tracked stock, orders and deliveries manually, which led to tracking errors and inconsistent stock.',
-    rootCause: 'No single system connected inventory, orders and delivery status.',
+      'Vendors and delivery boys in the unorganized water-capsule supply business kept customers, orders and billing on paper. Paper gets wet and data was lost, and stock, orders and deliveries were tracked manually with errors.',
+    rootCause: 'Records lived on paper that water can destroy, and no single system connected customers, orders, billing, routes and stock.',
     solution:
-      'Built a data-driven supply-management system on SQL Server with backend APIs covering inventory, order management and delivery tracking, with real-time stock consistency.',
-    businessValue: 'Streamlined dispatch workflows and eliminated manual tracking errors.',
+      'Built AquaDrop, a mobile app and web app on SQL Server and backend APIs. Delivery boys manage delivery routes, orders and customers; vendors manage customers, orders, billing, delivery boys, water consumption, usage and costing. Stock stays consistent in real time.',
+    businessValue: 'Replaced wet-prone paper records with a digital system, streamlined dispatch workflows and eliminated manual tracking errors.',
     sanitizedSqlConcept: '',
     executionPlanComparison: [
+      { step: 'Records', before: 'Paper that can get wet and lose data', after: 'Mobile and web app' },
       { step: 'Stock tracking', before: 'Manual and error-prone', after: 'Real-time stock consistency' },
       { step: 'Dispatch', before: 'Manual workflows', after: 'Streamlined dispatch workflows' },
     ],
+    lastModified: '2025-04-30',
   },
 
   // ───────────────────────── Arastu Systems (Jan 2023 – Oct 2024) ─────────────────────────
@@ -684,6 +724,7 @@ FROM dbo.ProductionCostSummary AS p;`,
       { step: 'Publishing a case study', before: 'New pages + app build + manual deployment', after: 'Fill a form; live site updates instantly' },
       { step: 'Who does the work', before: 'Developers and marketing together', after: 'Marketing team alone' },
     ],
+    lastModified: '2023-05-17',
   },
   {
     id: 'cs-aprs-banas',
@@ -713,6 +754,7 @@ FROM dbo.ProductionCostSummary AS p;`,
       { step: 'Production reporting', before: 'Machine, production and consumption data kept apart', after: 'Automated reports built from machine and production data' },
       { step: 'Resource planning', before: 'Stock, power and water needs not forecast from live data', after: 'Calculated stock, power and water needs plus predictive analysis' },
     ],
+    lastModified: '2024-02-11',
   },
   {
     id: 'cs-data-logger',
@@ -741,6 +783,7 @@ FROM dbo.ProductionCostSummary AS p;`,
       { step: 'Operational cost', before: 'Baseline', after: '20–30% lower with the custom Data Logger' },
       { step: 'Uptime', before: 'Not stated', after: '~99% in production' },
     ],
+    lastModified: '2023-08-29',
   },
 
   // ───────────────────────── Independent project (built May 2026, not for an employer) ─────────────────────────
@@ -779,6 +822,7 @@ ORDER BY ips.avg_fragmentation_in_percent DESC;`,
       { step: 'Slow-query detection', before: 'Manual investigation', after: 'Automated, DMV-based detection' },
       { step: 'Recurring maintenance', before: 'Run by hand', after: 'Scheduled database jobs' },
     ],
+    lastModified: '2026-06-13',
   },
 ];
 
@@ -803,125 +847,288 @@ export const GUIDES: Guide[] = [
       { name: 'Re-measure and record the result', detail: 'Compare duration, reads and the plan against the baseline and write down the before/after numbers.' },
     ],
     relatedCaseIds: ['cs-sp-tuning', 'cs-inventory-sync'],
+    lastModified: '2026-10-28',
   },
 ];
 
 export const PROJECTS: ProjectRow[] = [
   {
     id: 1,
-    name: 'OpenLogic ERP (EasyBooks)',
-    alias: 'EasyBooks',
-    category: 'ERP & Finance',
-    stack: 'MS SQL Server, T-SQL, ASP.NET Core / FastAPI, React',
-    status: 'Production',
-    summary: 'Modular, SQL-driven ERP with dynamic workflows, role-based operations, accounting and inventory, adaptable to multiple industries without code changes.',
-    impact: 'Powers configurable enterprise business logic, intercompany accounting and high-throughput reporting.',
+    name: "OpenLogic ERP (EasyBooks)",
+    alias: "EasyBooks",
+    category: "ERP & Finance",
+    stack: "MS SQL Server, T-SQL, ASP.NET Core / FastAPI, React",
+    status: "Production",
+    slug: "easybooks-openlogic-erp",
+    tagline: "A database-driven ERP that can be customized to any business logic without writing code.",
+    summary: "Modular, SQL-driven ERP with dynamic workflows, role-based operations, accounting and inventory, adaptable to multiple industries without code changes.",
+    overview: "EasyBooks is a database-driven ERP built on the OpenLogic approach. It covers masters, purchase, sales, CRM, HR, inventory, store, production, BOM, finance, accounting, taxation, e-way bill and standard GST reports. Behavior is driven by configuration stored in the database, so it can be customized without code, and it connects to third-party channels such as email and WhatsApp.",
+    problem: "Businesses need an ERP that fits their own processes, but customizing most ERPs takes custom code and redeployment.",
+    audience: "Businesses that need purchase, sales, inventory, production and accounting in one customizable system.",
+    features: [
+      "Modules: masters, purchase, sales, CRM, HR, inventory, store, production, BOM, finance, accounting and taxation",
+      "E-way bill and standard GST reports",
+      "No-code customization: there is no limit on the logic that can be configured",
+      "Third-party integrations: an order received by email or WhatsApp can be entered into the ERP by filling a form",
+      "Proforma invoices and invoices can be shared through the same integrations",
+    ],
+    outcomes: [
+      "In production use",
+      "Powers configurable business logic, intercompany accounting and high-throughput reporting",
+    ],
+    impact: "Powers configurable enterprise business logic, intercompany accounting and high-throughput reporting.",
+    relatedCaseIds: ["cs-intercompany", "cs-outstanding"],
   },
   {
     id: 2,
-    name: 'DB Monitoring & Optimization Tool (SQL Agent)',
-    alias: 'SQL Agent',
-    category: 'DBA & Automation',
-    stack: 'MS SQL Server, DMVs, T-SQL, Python / Automation',
-    status: 'Production',
-    summary: 'Autonomous SQL Server monitoring and optimization suite that inspects tables, queries, stored procedures and functions, and schedules recurring database jobs.',
-    impact: 'Reduced manual database operations by 60–70% and proactively surfaced slow queries and index fragmentation.',
+    name: "DB Monitoring & Optimization Tool (SQL Agent)",
+    alias: "SQL Agent",
+    category: "DBA & Automation",
+    stack: "MS SQL Server, DMVs, T-SQL, Python / Automation",
+    status: "Production",
+    slug: "sql-agent-database-monitoring-optimization",
+    tagline: "An automated DBA that monitors SQL Server, finds slow queries and applies optimizations.",
+    summary: "Autonomous SQL Server monitoring and optimization suite that inspects tables, queries, stored procedures and functions, and schedules recurring database jobs.",
+    overview: "SQL Agent monitors a database, finds slow queries, stored procedures and functions, suggests optimizations and automates routine tuning work, such as adding suggested indexes, removing unused indexes and recommending partitioning. It aims to do the work an expert DBA does.",
+    problem: "Finding slow queries, checking index health and running recurring maintenance is slow, manual work that depends on a DBA being available.",
+    audience: "Teams and DBAs who run SQL Server production databases.",
+    features: [
+      "Monitors the database and finds slow queries, procedures and functions",
+      "Suggests optimizations for what it finds",
+      "Adds suggested indexes and removes unused indexes",
+      "Suggests table partitioning",
+      "Detects index fragmentation using SQL Server DMVs",
+      "Schedules recurring database jobs",
+    ],
+    outcomes: [
+      "Reduced manual database operations by 60–70%",
+    ],
+    impact: "Reduced manual database operations by 60–70% and proactively surfaced slow queries and index fragmentation.",
+    builtAt: "Independent project",
+    period: "May 2026",
+    relatedCaseIds: ["cs-sql-agent"],
   },
   {
     id: 3,
-    name: 'FormPilot',
-    category: 'AI & Productivity',
-    stack: 'JavaScript, Node.js, HTML, OCR / Smart Field Matching',
-    status: 'Shipped',
-    summary: 'Extracts data from any invoice, image or PDF using OCR and auto-fills it into any web form with smart, multi-language field matching.',
-    impact: 'Eliminates manual invoice-to-ERP data entry.',
-    githubUrl: 'https://github.com/princevanani/FormPilot-ProductPage',
+    name: "FormPilot",
+    category: "AI & Productivity",
+    stack: "JavaScript, Node.js, HTML, OCR / Smart Field Matching",
+    status: "Shipped",
+    slug: "formpilot-ocr-form-autofill",
+    tagline: "Turns an invoice, image or PDF into a filled-in web form.",
+    summary: "Extracts data from any invoice, image or PDF using OCR and auto-fills it into any web form with smart, multi-language field matching.",
+    overview: "FormPilot extracts data from an invoice, image or PDF using OCR and auto-fills it into any web form, matching fields intelligently across languages.",
+    problem: "Re-typing data from invoices and documents into web forms is slow and error-prone.",
+    audience: "Anyone who regularly copies data from documents into web forms.",
+    features: [
+      "OCR extraction from invoices, images and PDFs",
+      "Auto-fills any web form",
+      "Smart field matching that works across languages",
+    ],
+    impact: "Eliminates manual invoice-to-ERP data entry.",
+    githubUrl: "https://github.com/princevanani/FormPilot-ProductPage",
   },
   {
     id: 4,
-    name: 'Zenith',
-    category: 'AI & Productivity',
-    stack: 'JavaScript, Browser Extension, 100% On-Device',
-    status: 'Shipped',
-    summary: 'Browser extension that learns your form fields as you type and auto-fills them elsewhere (scholarship, admission and government forms), 100% on-device.',
-    impact: 'Zero-setup, privacy-first form automation.',
-    githubUrl: 'https://github.com/princevanani/Zenith',
+    name: "Zenith",
+    category: "AI & Productivity",
+    stack: "JavaScript, Browser Extension, 100% On-Device",
+    status: "Shipped",
+    slug: "zenith-form-autofill-extension",
+    tagline: "A browser extension that learns what you type and fills it in next time.",
+    summary: "Browser extension that learns your form fields as you type and auto-fills them elsewhere (scholarship, admission and government forms), 100% on-device.",
+    overview: "Zenith is a browser extension that learns your form fields as you type and auto-fills them on other forms, such as scholarship, admission and government forms. It works 100% on-device.",
+    problem: "Scholarship, admission and government forms ask for the same details again and again.",
+    audience: "Students and applicants who fill many similar forms.",
+    features: [
+      "Learns form fields as you type",
+      "Auto-fills the same details on other forms",
+      "Runs 100% on-device",
+    ],
+    impact: "Zero-setup, privacy-first form automation.",
+    githubUrl: "https://github.com/princevanani/Zenith",
   },
   {
     id: 5,
-    name: 'LeadOut',
-    category: 'AI & Productivity',
-    stack: 'Python / Node.js, WhatsApp & Email Automation',
-    status: 'Active',
-    summary: 'Autonomous WhatsApp and email outreach tool for automated lead engagement and follow-up workflows.',
-    impact: 'Automates multi-channel outreach pipelines.',
+    name: "LeadOut",
+    category: "AI & Productivity",
+    stack: "Python / Node.js, WhatsApp & Email Automation",
+    status: "Active",
+    slug: "leadout-whatsapp-email-outreach-automation",
+    tagline: "Automated WhatsApp and email outreach and follow-up for leads.",
+    summary: "Autonomous WhatsApp and email outreach tool for automated lead engagement and follow-up workflows.",
+    overview: "LeadOut is an autonomous outreach tool that contacts leads over WhatsApp and email and runs follow-up workflows automatically.",
+    features: [
+      "Automated WhatsApp outreach",
+      "Automated email outreach",
+      "Follow-up workflows for lead engagement",
+    ],
+    impact: "Automates multi-channel outreach pipelines.",
   },
   {
     id: 6,
     name: "God's Eye",
-    category: 'DBA & Automation',
-    stack: 'Monitoring, Web Dashboard, Telemetry',
-    status: 'Shipped',
-    summary: 'Centralized monitoring dashboard for tracking system activity and operational state.',
-    impact: 'Real-time operational observability.',
-    githubUrl: 'https://github.com/princevanani/God-s-Eye',
+    category: "DBA & Automation",
+    stack: "Monitoring, Web Dashboard, Telemetry",
+    status: "Shipped",
+    slug: "gods-eye-monitoring-dashboard",
+    tagline: "A centralized dashboard for system activity and operational state.",
+    summary: "Centralized monitoring dashboard for tracking system activity and operational state.",
+    overview: "God's Eye is a centralized monitoring dashboard that tracks system activity and operational state in one web view.",
+    features: [
+      "Centralized web dashboard",
+      "Tracks system activity and operational state",
+      "Telemetry-based monitoring",
+    ],
+    impact: "Real-time operational observability.",
+    githubUrl: "https://github.com/princevanani/God-s-Eye",
   },
   {
     id: 7,
-    name: 'VENUS — AI Personal Desktop Assistant',
-    category: 'AI & Productivity',
-    stack: 'Python, Voice Recognition, OS Automation',
-    status: 'Shipped',
-    summary: 'Voice-enabled personal desktop assistant with 80+ commands for routine system-level workflow automation.',
-    impact: '80+ automated desktop and developer commands.',
+    name: "VENUS — AI Personal Desktop Assistant",
+    category: "AI & Productivity",
+    stack: "Python, Voice Recognition, OS Automation",
+    status: "Shipped",
+    slug: "venus-ai-desktop-assistant",
+    tagline: "A real-life Jarvis: a voice-enabled assistant that runs your desktop.",
+    summary: "Voice-enabled personal desktop assistant with 80+ commands for routine system-level workflow automation.",
+    overview: "VENUS is a voice-enabled personal assistant built as a real-life Jarvis. It automates the desktop, from opening and closing any app to sending messages, placing calls and taking appointments, holds general conversation, finds solutions to problems and solves complex math, physics and chemistry questions.",
+    problem: "Routine desktop tasks and quick questions interrupt work and take many manual steps.",
+    audience: "Anyone who wants hands-free control of their computer and a general-purpose assistant.",
+    features: [
+      "Opens and closes any app",
+      "Sends messages and places calls to anyone",
+      "Takes appointments",
+      "General conversation",
+      "Finds solutions to problems",
+      "Solves complex math, physics and chemistry questions",
+      "Voice recognition with 80+ commands",
+    ],
+    impact: "80+ automated desktop and developer commands.",
   },
   {
     id: 8,
-    name: 'AquaDrop — Water Capsule Supply ERP',
-    category: 'ERP & Finance',
-    stack: 'SQL Server, Backend APIs, Inventory & Delivery',
-    status: 'Shipped',
-    summary: 'Data-driven supply management system for inventory, orders and delivery tracking with real-time stock consistency.',
-    impact: 'Streamlined dispatch workflows and eliminated manual tracking errors.',
+    name: "AquaDrop — Water Capsule Supply ERP",
+    category: "ERP & Finance",
+    stack: "SQL Server, Backend APIs, Inventory & Delivery",
+    status: "Shipped",
+    slug: "aquadrop-water-capsule-supply-app",
+    tagline: "A mobile and web app for managing water-capsule supply, from orders to billing.",
+    summary: "Data-driven supply management system for inventory, orders and delivery tracking with real-time stock consistency.",
+    overview: "AquaDrop is a water-capsule supply management system for vendors and delivery boys. It replaces paper records, which get wet and lose data, with a mobile app and a web app for managing delivery routes, orders, customers and billing.",
+    problem: "Vendors and delivery boys kept records on paper that can get wet, so data was lost and orders, customers and billing were hard to manage.",
+    audience: "Water-capsule vendors and their delivery boys.",
+    features: [
+      "Mobile app and web app",
+      "Delivery boys manage delivery routes, orders and customers",
+      "Vendors manage customers, orders and billing",
+      "Vendors manage delivery boys, water consumption, usage and costing",
+      "Real-time stock consistency",
+    ],
+    outcomes: [
+      "Replaced wet-prone paper records with a digital system",
+      "Eliminated manual tracking errors",
+    ],
+    impact: "Streamlined dispatch workflows and eliminated manual tracking errors.",
+    builtAt: "Digiflutters",
+    period: "Oct 2024 – Apr 2025",
+    relatedCaseIds: ["cs-aquadrop"],
   },
   {
     id: 9,
-    name: 'TaskBooks',
-    category: 'AI & Productivity',
-    stack: 'HTML, JavaScript, Task Management',
-    status: 'Shipped',
-    summary: 'Clean, structured task and workflow organizer built for fast daily execution.',
-    impact: 'Lightweight personal and team task tracking.',
-    githubUrl: 'https://github.com/princevanani/TaskBooks',
+    name: "TaskBooks",
+    category: "AI & Productivity",
+    stack: "HTML, JavaScript, Task Management",
+    status: "Shipped",
+    slug: "taskbooks-task-workflow-organizer",
+    tagline: "A clean task and workflow organizer for fast daily execution.",
+    summary: "Clean, structured task and workflow organizer built for fast daily execution.",
+    overview: "TaskBooks is a structured task and workflow organizer built for fast daily execution.",
+    features: [
+      "Structured task organization",
+      "Workflow organization",
+      "Built for fast daily use",
+    ],
+    impact: "Lightweight personal and team task tracking.",
+    githubUrl: "https://github.com/princevanani/TaskBooks",
   },
   {
     id: 10,
-    name: 'BucketList',
-    category: 'AI & Productivity',
-    stack: 'JavaScript, Web App',
-    status: 'Shipped',
-    summary: 'Interactive life-goals and milestone tracker web app.',
-    impact: 'Full-stack personal milestone app.',
-    githubUrl: 'https://github.com/princevanani/BucketList',
+    name: "BucketList",
+    category: "AI & Productivity",
+    stack: "JavaScript, Web App",
+    status: "Shipped",
+    slug: "bucketlist-life-goals-tracker",
+    tagline: "An interactive tracker for life goals and milestones.",
+    summary: "Interactive life-goals and milestone tracker web app.",
+    overview: "BucketList is an interactive web app for tracking life goals and milestones.",
+    features: [
+      "Life-goal tracking",
+      "Milestone tracking",
+      "Interactive web app",
+    ],
+    impact: "Full-stack personal milestone app.",
+    githubUrl: "https://github.com/princevanani/BucketList",
   },
   {
     id: 11,
-    name: 'Cosmos & Industrial Data Logger',
-    category: 'Industrial & IoT',
-    stack: 'SQL Server, APIs, ThingWorx, IoT Telemetry',
-    status: 'Production',
-    summary: 'Industrial monitoring system (Cosmos), a custom Data Logger for high-frequency IoT telemetry, and APRS, an Automated Production Reporting System for Banas Dairy that measures machine, production and material-consumption data, calculates stock, power and water needs, and supports predictive analysis.',
-    impact: '~99% uptime and 20–30% operational cost reduction.',
-    githubUrl: 'https://github.com/princevanani/Cosmos',
+    name: "Cosmos & Industrial Data Logger",
+    category: "Industrial & IoT",
+    stack: "SQL Server, APIs, ThingWorx, IoT Telemetry",
+    status: "Production",
+    slug: "cosmos-industrial-monitoring-data-logger",
+    tagline: "Industrial monitoring, a custom IoT data logger and a dairy production reporting system.",
+    summary: "Industrial monitoring system (Cosmos), a custom Data Logger for high-frequency IoT telemetry, and APRS, an Automated Production Reporting System for Banas Dairy that measures machine, production and material-consumption data, calculates stock, power and water needs, and supports predictive analysis.",
+    overview: "At Arastu Systems, Prince Vanani built Cosmos, an industrial monitoring system, and a custom Data Logger for high-frequency IoT telemetry. He also worked on APRS, an Automated Production Reporting System for Banas Dairy that measures machine, production and material-consumption data, calculates the stock, power and water required, and supports predictive analysis.",
+    problem: "Industrial plants produce high-frequency machine and production data that has to be captured reliably and turned into reports and forecasts.",
+    audience: "Industrial plants and dairies that need monitoring and production reporting.",
+    features: [
+      "Cosmos industrial monitoring system",
+      "Custom Data Logger for high-frequency IoT telemetry",
+      "APRS: machine, production and material-consumption reporting",
+      "Calculates required stock, power and water",
+      "Predictive analysis",
+    ],
+    outcomes: [
+      "~99% uptime",
+      "20–30% lower operational cost",
+    ],
+    impact: "~99% uptime and 20–30% operational cost reduction.",
+    builtAt: "Arastu Systems",
+    period: "Jan 2023 – Oct 2024",
+    clients: ["Banas Dairy"],
+    relatedCaseIds: ["cs-data-logger", "cs-aprs-banas"],
+    githubUrl: "https://github.com/princevanani/Cosmos",
   },
   {
     id: 12,
-    name: 'Customized Client ERPs (Ecoplast, AAA Hydraulics)',
-    category: 'ERP & Finance',
-    stack: 'SQL Server, T-SQL, OpenLogic ERP (DataNote, FormEzy)',
-    status: 'Shipped',
-    summary: 'Customized ERP systems built to each client\'s requirements at Safal Infosoft: all modules for Ecoplast, a plastic-film manufacturer, and a trading ERP for AAA Hydraulics.',
-    impact: 'Client-specific workflows delivered on a configurable ERP base without rewriting core code.',
+    name: "Customized Client ERPs (DataNote & FormEzy)",
+    category: "ERP & Finance",
+    stack: "SQL Server, T-SQL, OpenLogic ERP (DataNote, FormEzy)",
+    status: "Shipped",
+    slug: "customized-client-erps-datanote-formezy",
+    tagline: "Client-specific ERPs built on Safal Infosoft’s DataNote and FormEzy.",
+    summary: "Customized ERP systems built to each client's requirements at Safal Infosoft: all modules for Ecoplast, a plastic-film manufacturer, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics.",
+    overview: "At Safal Infosoft, Prince Vanani customized DataNote and FormEzy, Safal’s products, to each client’s requirements: all modules for Ecoplast, a plastic-film manufacturer, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics. He also resolved ERP and database issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes.",
+    problem: "Each business has its own processes, so a generic ERP configuration does not fit.",
+    audience: "Manufacturing and trading businesses that need an ERP built around their own workflows.",
+    features: [
+      "All modules customized for Ecoplast (plastic-film manufacturing, roll packing)",
+      "Trading ERP for AAA Hydraulics",
+      "Customized ERP for Elite Electronics",
+      "Issue resolution for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes",
+      "DataNote: Safal Infosoft’s ERP on the OpenLogic framework; per public listings, clients can customize input screens with validations and keep control of their database",
+      "FormEzy: Safal Infosoft’s mobile-first form and data-automation platform; per public listings, with barcode scanning, location tracking, custom validations and open API integration",
+    ],
+    outcomes: [
+      "Client-specific workflows delivered without rewriting the core product",
+      "Solved roll-packing, intercompany, outstanding and inventory-costing problems for clients",
+    ],
+    impact: "Client-specific workflows delivered on a configurable ERP base without rewriting core code.",
+    builtAt: "Safal Infosoft",
+    period: "May 2025 – Aug 2026",
+    clients: ["Ecoplast", "AAA Hydraulics", "Elite Electronics", "Narayan Powertech", "Ethical Energies", "Annkoot Agrofoods", "Starpipes"],
+    relatedCaseIds: ["cs-openlogic-erp-delivery", "cs-roll-tracking", "cs-intercompany", "cs-outstanding", "cs-fifo-drift", "cs-costing-sales-order-stock"],
   },
 ];
 

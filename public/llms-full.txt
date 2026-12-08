@@ -2,7 +2,7 @@
 
 Source: https://princevanani.github.io/princevanani/ · Last generated: 2026-12-08
 
-Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He designs, fixes and tunes high-volume ERP databases on Microsoft SQL Server: stored procedure and query optimization, FIFO inventory costing, multi-company (intercompany) accounting, receivables reconciliation and SQL Server Database Mirroring. In production he has cut a nightly inventory-sync stored procedure from 3 hours 50 minutes to 9–18 minutes and a live ERP query from 2.5 minutes to 300 ms, and corrected an 8-year inventory stock and valuation mismatch. He also builds backend APIs in Python, FastAPI and Node.js. For clients of Safal Infosoft he developed customized ERP systems (all modules for Ecoplast, a trading ERP for AAA Hydraulics) and fixed costing and reconciliation problems at Narayan Powertech and others.
+Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He designs, fixes and tunes high-volume ERP databases on Microsoft SQL Server: stored procedure and query optimization, FIFO inventory costing, multi-company (intercompany) accounting, receivables reconciliation and SQL Server Database Mirroring. In production he has cut a nightly inventory-sync stored procedure from 3 hours 50 minutes to 9–18 minutes and a live ERP query from 2.5 minutes to 300 ms, and corrected an 8-year inventory mismatch of more than 100 million in value and 50,000 in quantity to 100% FIFO accuracy. He also builds backend APIs in Python, FastAPI and Node.js. For clients of Safal Infosoft he developed customized ERP systems (all modules for Ecoplast, a trading ERP for AAA Hydraulics) and fixed costing and reconciliation problems at Narayan Powertech and others.
 
 - Location: Ahmedabad, Gujarat, India
 - Education: Bachelor of Engineering — Computer Engineering, L.J. Institute of Engineering and Technology, Ahmedabad (Aug 2023, 8.15 CGPA)
@@ -11,7 +11,7 @@ Prince Vanani is a database developer and ERP systems architect based in Ahmedab
 ## About
 Prince Vanani is a Database Developer and ERP Systems Architect based in Ahmedabad, Gujarat, India. He holds a B.E. in Computer Engineering from L.J. Institute of Engineering and Technology (2023) and has worked in software and database engineering since January 2023: industrial monitoring, data logging and a production reporting system for Banas Dairy at Arastu Systems; a supply-management solution for the unorganized water-capsule industry and REST APIs at Digiflutters; client ERP systems at Safal Infosoft; and production SQL Server performance and high availability at Axone Infotech.
 
-At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) for clients, including all modules for Ecoplast, a plastic-film manufacturer, and a trading ERP for AAA Hydraulics. For Ecoplast he also solved roll-packing tracking, intercompany and outstanding-reconciliation problems. For Narayan Powertech he diagnosed an 8-year inventory mismatch of more than 100 million in value and 50,000 in quantity, caused by backdated entries, cursor loops and zero-rate transactions, and re-ran FIFO across all Vouchers to 100% accuracy, then added overhead and variable costing, sales-order-wise opening stock and entry validations. He also resolved issues for Ethical Energies, Annkoot Agrofoods and Starpipes.
+At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) for clients, including all modules for Ecoplast, a plastic-film manufacturer, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics. For Ecoplast he also solved roll-packing tracking, intercompany and outstanding-reconciliation problems. For Narayan Powertech he diagnosed an 8-year inventory mismatch of more than 100 million in value and 50,000 in quantity, caused by backdated entries, cursor loops and zero-rate transactions, and re-ran FIFO across all Vouchers to 100% accuracy, then added overhead and variable costing, sales-order-wise opening stock and entry validations. He also resolved issues for Ethical Energies, Annkoot Agrofoods and Starpipes.
 
 His work centers on the problems that make ERP systems slow or untrustworthy: procedures that run for hours, FIFO stock rates that drift from real purchase batches, supplier invoices booked in one company and paid by another, outstanding balances that never reconcile, and stock that goes missing when earlier entries are edited. He fixes these in production, without altering permanent table structures, and measures every change with execution plans and before/after numbers. Alongside client work he builds tools such as a SQL Server monitoring suite, form-automation products and a configurable ERP platform.
 
@@ -20,14 +20,14 @@ His work centers on the problems that make ERP systems slow or untrustworthy: pr
 - Based in: Ahmedabad, Gujarat, India
 - Current employer: Axone Infotech, Surat (since Aug 2026)
 - Previous: Safal Infosoft (May 2025 – Aug 2026), Digiflutters (Oct 2024 – Apr 2025), Arastu Systems (Jan 2023 – Oct 2024)
-- Client ERP work (via Safal Infosoft): Ecoplast, AAA Hydraulics, Narayan Powertech, Ethical Energies, Annkoot Agrofoods, Starpipes
+- Client ERP work (via Safal Infosoft): Ecoplast, AAA Hydraulics, Elite Electronics, Narayan Powertech, Ethical Energies, Annkoot Agrofoods, Starpipes
 - Primary stack: Microsoft SQL Server, T-SQL; Python, FastAPI, Node.js, ASP.NET Core; React, TypeScript
 - Education: B.E. Computer Engineering, L.J. Institute of Engineering and Technology (2023, 8.15 CGPA)
 - Contact: vananiprince820@gmail.com
 
 Focus areas: SQL Server performance tuning and stored procedure optimization; Customized ERP development on the OpenLogic ERP (DataNote, FormEzy); FIFO inventory costing, valuation, overhead and variable costing; Intercompany (multi-company) accounting and GST/tax ledgers; Receivables and payables reconciliation; Roll-packing, production, QC and dispatch tracking; Industrial IoT, data logging and production reporting; High availability and disaster recovery (Database Mirroring).
 Industries: Plastic-film manufacturing and roll packing; Electrical and electronic components manufacturing; Trading; Dairy production reporting; Industrial monitoring and IoT; Water-capsule supply.
-Clients worked with: Ecoplast, AAA Hydraulics, Narayan Powertech, Ethical Energies, Annkoot Agrofoods, Starpipes, Banas Dairy.
+Clients worked with: Ecoplast, AAA Hydraulics, Elite Electronics, Narayan Powertech, Ethical Energies, Annkoot Agrofoods, Starpipes, Banas Dairy.
 
 ## Key results
 - Nightly Inventory Sync: 3h 50m → 9–18m (Up to 96% faster, ~13–25x on a multi-million-row ledger)
@@ -44,8 +44,8 @@ Focus: Production SQL Server databases: performance optimization, inventory sync
 - Delivered production-safe optimizations under live-environment constraints, without altering permanent production table structures.
 
 ### SQL Developer, Safal Infosoft (May 2025 – Aug 2026, Ahmedabad, Gujarat)
-Focus: Client ERP implementations on OpenLogic ERP (DataNote & FormEzy): SQL Server & backend integration. Impact: Customized ERPs for Ecoplast and AAA Hydraulics; 8-year stock-valuation mismatch fixed at Narayan Powertech; query runtime down 30–45%, ~25% fewer production data incidents
-- Developed a customized ERP covering all modules for Ecoplast, a plastic-film manufacturer, and a customized trading ERP for AAA Hydraulics, built to each client’s requirements on the OpenLogic ERP.
+Focus: Client ERP implementations on OpenLogic ERP (DataNote & FormEzy): SQL Server & backend integration. Impact: Customized ERPs for Ecoplast, AAA Hydraulics and Elite Electronics; 8-year stock-valuation mismatch fixed at Narayan Powertech; query runtime down 30–45%, ~25% fewer production data incidents
+- Developed a customized ERP covering all modules for Ecoplast, a plastic-film manufacturer, a customized trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics, each built to the client’s requirements on Safal’s DataNote and FormEzy products.
 - Ecoplast: built roll-packing missing-roll detection and safe rollback tracking, intercompany stock, billing and tax posting, and a reconciliation engine for years of unorganized outstanding balances.
 - Narayan Powertech: found and corrected an 8-year inventory mismatch (100 million+ in value, 50,000+ in quantity) to 100% FIFO accuracy by re-running FIFO across all Vouchers, then added overhead and variable costs to finished-goods rates, proper raw-material and job-work rates, sales-order-wise opening stock and validations.
 - Resolved ERP and database issues for clients including Ethical Energies, Annkoot Agrofoods and Starpipes.
@@ -331,7 +331,7 @@ FROM dbo.ProductionCostSummary AS p;
 ### Delivering Customized ERPs on the OpenLogic ERP: All Modules for a Plastic-Film Manufacturer and a Trading ERP
 URL: https://princevanani.github.io/princevanani/case-studies/customized-erp-development-openlogic-erp-manufacturing-trading/
 Delivered at: Safal Infosoft (May 2025 – Aug 2026)
-Client: Ecoplast, AAA Hydraulics
+Client: Ecoplast, AAA Hydraulics, Elite Electronics
 Module: ERP Architecture · System: Custom OpenLogic ERP (DataNote / FormEzy)
 Before: Client-specific requirements → After: Customized ERP delivered (all modules) (End-to-End ERP)
 
@@ -339,12 +339,13 @@ Before: Client-specific requirements → After: Customized ERP delivered (all mo
 
 **Root cause:** Each business has its own workflows, modules and reporting needs, so a one-size-fits-all configuration does not fit.
 
-**Solution:** Developed customized ERPs on the OpenLogic ERP as per each client’s requirements: all modules for Ecoplast and a trading ERP for AAA Hydraulics, with SQL Server and T-SQL as the core logic layer.
+**Solution:** Developed customized ERPs on the OpenLogic ERP as per each client’s requirements: all modules for Ecoplast, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics, with SQL Server and T-SQL as the core logic layer.
 
 **Business value:** Each client received an ERP built around its own processes, including the roll-packing, intercompany and outstanding-reconciliation solutions described in the related case studies.
 
 - Plastic-film manufacturer (Ecoplast): Client-specific manufacturing requirements → Customized ERP covering all modules
 - Trading company (AAA Hydraulics): Client-specific trading requirements → Customized trading ERP
+- Elite Electronics: Client-specific requirements → Customized ERP
 
 ### AquaDrop: A Supply-Management System for the Unorganized Water-Capsule Industry
 URL: https://princevanani.github.io/princevanani/case-studies/aquadrop-water-capsule-supply-management-system/
@@ -352,14 +353,15 @@ Delivered at: Digiflutters (Oct 2024 – Apr 2025)
 Module: Supply & Distribution · System: AquaDrop — Water Capsule Supply ERP
 Before: Manual tracking of stock, orders and deliveries → After: Real-time stock, order and delivery tracking (Manual Errors Eliminated)
 
-**Problem:** An unorganized water-capsule supply business tracked stock, orders and deliveries manually, which led to tracking errors and inconsistent stock.
+**Problem:** Vendors and delivery boys in the unorganized water-capsule supply business kept customers, orders and billing on paper. Paper gets wet and data was lost, and stock, orders and deliveries were tracked manually with errors.
 
-**Root cause:** No single system connected inventory, orders and delivery status.
+**Root cause:** Records lived on paper that water can destroy, and no single system connected customers, orders, billing, routes and stock.
 
-**Solution:** Built a data-driven supply-management system on SQL Server with backend APIs covering inventory, order management and delivery tracking, with real-time stock consistency.
+**Solution:** Built AquaDrop, a mobile app and web app on SQL Server and backend APIs. Delivery boys manage delivery routes, orders and customers; vendors manage customers, orders, billing, delivery boys, water consumption, usage and costing. Stock stays consistent in real time.
 
-**Business value:** Streamlined dispatch workflows and eliminated manual tracking errors.
+**Business value:** Replaced wet-prone paper records with a digital system, streamlined dispatch workflows and eliminated manual tracking errors.
 
+- Records: Paper that can get wet and lose data → Mobile and web app
 - Stock tracking: Manual and error-prone → Real-time stock consistency
 - Dispatch: Manual workflows → Streamlined dispatch workflows
 
@@ -461,18 +463,171 @@ Start from the actual execution plan, make predicates SARGable, remove scalar UD
 10. Re-measure and record the result: Compare duration, reads and the plan against the baseline and write down the before/after numbers.
 
 ## Projects
-- **OpenLogic ERP (EasyBooks)** (ERP & Finance, Production) — Modular, SQL-driven ERP with dynamic workflows, role-based operations, accounting and inventory, adaptable to multiple industries without code changes. Impact: Powers configurable enterprise business logic, intercompany accounting and high-throughput reporting. Stack: MS SQL Server, T-SQL, ASP.NET Core / FastAPI, React.
-- **DB Monitoring & Optimization Tool (SQL Agent)** (DBA & Automation, Production) — Autonomous SQL Server monitoring and optimization suite that inspects tables, queries, stored procedures and functions, and schedules recurring database jobs. Impact: Reduced manual database operations by 60–70% and proactively surfaced slow queries and index fragmentation. Stack: MS SQL Server, DMVs, T-SQL, Python / Automation.
-- **FormPilot** (AI & Productivity, Shipped) — Extracts data from any invoice, image or PDF using OCR and auto-fills it into any web form with smart, multi-language field matching. Impact: Eliminates manual invoice-to-ERP data entry. Stack: JavaScript, Node.js, HTML, OCR / Smart Field Matching. Repo: https://github.com/princevanani/FormPilot-ProductPage
-- **Zenith** (AI & Productivity, Shipped) — Browser extension that learns your form fields as you type and auto-fills them elsewhere (scholarship, admission and government forms), 100% on-device. Impact: Zero-setup, privacy-first form automation. Stack: JavaScript, Browser Extension, 100% On-Device. Repo: https://github.com/princevanani/Zenith
-- **LeadOut** (AI & Productivity, Active) — Autonomous WhatsApp and email outreach tool for automated lead engagement and follow-up workflows. Impact: Automates multi-channel outreach pipelines. Stack: Python / Node.js, WhatsApp & Email Automation.
-- **God's Eye** (DBA & Automation, Shipped) — Centralized monitoring dashboard for tracking system activity and operational state. Impact: Real-time operational observability. Stack: Monitoring, Web Dashboard, Telemetry. Repo: https://github.com/princevanani/God-s-Eye
-- **VENUS — AI Personal Desktop Assistant** (AI & Productivity, Shipped) — Voice-enabled personal desktop assistant with 80+ commands for routine system-level workflow automation. Impact: 80+ automated desktop and developer commands. Stack: Python, Voice Recognition, OS Automation.
-- **AquaDrop — Water Capsule Supply ERP** (ERP & Finance, Shipped) — Data-driven supply management system for inventory, orders and delivery tracking with real-time stock consistency. Impact: Streamlined dispatch workflows and eliminated manual tracking errors. Stack: SQL Server, Backend APIs, Inventory & Delivery.
-- **TaskBooks** (AI & Productivity, Shipped) — Clean, structured task and workflow organizer built for fast daily execution. Impact: Lightweight personal and team task tracking. Stack: HTML, JavaScript, Task Management. Repo: https://github.com/princevanani/TaskBooks
-- **BucketList** (AI & Productivity, Shipped) — Interactive life-goals and milestone tracker web app. Impact: Full-stack personal milestone app. Stack: JavaScript, Web App. Repo: https://github.com/princevanani/BucketList
-- **Cosmos & Industrial Data Logger** (Industrial & IoT, Production) — Industrial monitoring system (Cosmos), a custom Data Logger for high-frequency IoT telemetry, and APRS, an Automated Production Reporting System for Banas Dairy that measures machine, production and material-consumption data, calculates stock, power and water needs, and supports predictive analysis. Impact: ~99% uptime and 20–30% operational cost reduction. Stack: SQL Server, APIs, ThingWorx, IoT Telemetry. Repo: https://github.com/princevanani/Cosmos
-- **Customized Client ERPs (Ecoplast, AAA Hydraulics)** (ERP & Finance, Shipped) — Customized ERP systems built to each client's requirements at Safal Infosoft: all modules for Ecoplast, a plastic-film manufacturer, and a trading ERP for AAA Hydraulics. Impact: Client-specific workflows delivered on a configurable ERP base without rewriting core code. Stack: SQL Server, T-SQL, OpenLogic ERP (DataNote, FormEzy).
+### OpenLogic ERP (EasyBooks)
+URL: https://princevanani.github.io/princevanani/projects/easybooks-openlogic-erp/
+ERP & Finance · Production
+EasyBooks is a database-driven ERP built on the OpenLogic approach. It covers masters, purchase, sales, CRM, HR, inventory, store, production, BOM, finance, accounting, taxation, e-way bill and standard GST reports. Behavior is driven by configuration stored in the database, so it can be customized without code, and it connects to third-party channels such as email and WhatsApp.
+Problem: Businesses need an ERP that fits their own processes, but customizing most ERPs takes custom code and redeployment.
+Who it is for: Businesses that need purchase, sales, inventory, production and accounting in one customizable system.
+Features:
+- Modules: masters, purchase, sales, CRM, HR, inventory, store, production, BOM, finance, accounting and taxation
+- E-way bill and standard GST reports
+- No-code customization: there is no limit on the logic that can be configured
+- Third-party integrations: an order received by email or WhatsApp can be entered into the ERP by filling a form
+- Proforma invoices and invoices can be shared through the same integrations
+Outcomes:
+- In production use
+- Powers configurable business logic, intercompany accounting and high-throughput reporting
+Impact: Powers configurable enterprise business logic, intercompany accounting and high-throughput reporting. Stack: MS SQL Server, T-SQL, ASP.NET Core / FastAPI, React.
+
+### DB Monitoring & Optimization Tool (SQL Agent)
+URL: https://princevanani.github.io/princevanani/projects/sql-agent-database-monitoring-optimization/
+DBA & Automation · Production · Independent project (May 2026)
+SQL Agent monitors a database, finds slow queries, stored procedures and functions, suggests optimizations and automates routine tuning work, such as adding suggested indexes, removing unused indexes and recommending partitioning. It aims to do the work an expert DBA does.
+Problem: Finding slow queries, checking index health and running recurring maintenance is slow, manual work that depends on a DBA being available.
+Who it is for: Teams and DBAs who run SQL Server production databases.
+Features:
+- Monitors the database and finds slow queries, procedures and functions
+- Suggests optimizations for what it finds
+- Adds suggested indexes and removes unused indexes
+- Suggests table partitioning
+- Detects index fragmentation using SQL Server DMVs
+- Schedules recurring database jobs
+Outcomes:
+- Reduced manual database operations by 60–70%
+Impact: Reduced manual database operations by 60–70% and proactively surfaced slow queries and index fragmentation. Stack: MS SQL Server, DMVs, T-SQL, Python / Automation.
+
+### FormPilot
+URL: https://princevanani.github.io/princevanani/projects/formpilot-ocr-form-autofill/
+AI & Productivity · Shipped
+FormPilot extracts data from an invoice, image or PDF using OCR and auto-fills it into any web form, matching fields intelligently across languages.
+Problem: Re-typing data from invoices and documents into web forms is slow and error-prone.
+Who it is for: Anyone who regularly copies data from documents into web forms.
+Features:
+- OCR extraction from invoices, images and PDFs
+- Auto-fills any web form
+- Smart field matching that works across languages
+Impact: Eliminates manual invoice-to-ERP data entry. Stack: JavaScript, Node.js, HTML, OCR / Smart Field Matching. Repo: https://github.com/princevanani/FormPilot-ProductPage
+
+### Zenith
+URL: https://princevanani.github.io/princevanani/projects/zenith-form-autofill-extension/
+AI & Productivity · Shipped
+Zenith is a browser extension that learns your form fields as you type and auto-fills them on other forms, such as scholarship, admission and government forms. It works 100% on-device.
+Problem: Scholarship, admission and government forms ask for the same details again and again.
+Who it is for: Students and applicants who fill many similar forms.
+Features:
+- Learns form fields as you type
+- Auto-fills the same details on other forms
+- Runs 100% on-device
+Impact: Zero-setup, privacy-first form automation. Stack: JavaScript, Browser Extension, 100% On-Device. Repo: https://github.com/princevanani/Zenith
+
+### LeadOut
+URL: https://princevanani.github.io/princevanani/projects/leadout-whatsapp-email-outreach-automation/
+AI & Productivity · Active
+LeadOut is an autonomous outreach tool that contacts leads over WhatsApp and email and runs follow-up workflows automatically.
+Features:
+- Automated WhatsApp outreach
+- Automated email outreach
+- Follow-up workflows for lead engagement
+Impact: Automates multi-channel outreach pipelines. Stack: Python / Node.js, WhatsApp & Email Automation.
+
+### God's Eye
+URL: https://princevanani.github.io/princevanani/projects/gods-eye-monitoring-dashboard/
+DBA & Automation · Shipped
+God's Eye is a centralized monitoring dashboard that tracks system activity and operational state in one web view.
+Features:
+- Centralized web dashboard
+- Tracks system activity and operational state
+- Telemetry-based monitoring
+Impact: Real-time operational observability. Stack: Monitoring, Web Dashboard, Telemetry. Repo: https://github.com/princevanani/God-s-Eye
+
+### VENUS — AI Personal Desktop Assistant
+URL: https://princevanani.github.io/princevanani/projects/venus-ai-desktop-assistant/
+AI & Productivity · Shipped
+VENUS is a voice-enabled personal assistant built as a real-life Jarvis. It automates the desktop, from opening and closing any app to sending messages, placing calls and taking appointments, holds general conversation, finds solutions to problems and solves complex math, physics and chemistry questions.
+Problem: Routine desktop tasks and quick questions interrupt work and take many manual steps.
+Who it is for: Anyone who wants hands-free control of their computer and a general-purpose assistant.
+Features:
+- Opens and closes any app
+- Sends messages and places calls to anyone
+- Takes appointments
+- General conversation
+- Finds solutions to problems
+- Solves complex math, physics and chemistry questions
+- Voice recognition with 80+ commands
+Impact: 80+ automated desktop and developer commands. Stack: Python, Voice Recognition, OS Automation.
+
+### AquaDrop — Water Capsule Supply ERP
+URL: https://princevanani.github.io/princevanani/projects/aquadrop-water-capsule-supply-app/
+ERP & Finance · Shipped · Digiflutters (Oct 2024 – Apr 2025)
+AquaDrop is a water-capsule supply management system for vendors and delivery boys. It replaces paper records, which get wet and lose data, with a mobile app and a web app for managing delivery routes, orders, customers and billing.
+Problem: Vendors and delivery boys kept records on paper that can get wet, so data was lost and orders, customers and billing were hard to manage.
+Who it is for: Water-capsule vendors and their delivery boys.
+Features:
+- Mobile app and web app
+- Delivery boys manage delivery routes, orders and customers
+- Vendors manage customers, orders and billing
+- Vendors manage delivery boys, water consumption, usage and costing
+- Real-time stock consistency
+Outcomes:
+- Replaced wet-prone paper records with a digital system
+- Eliminated manual tracking errors
+Impact: Streamlined dispatch workflows and eliminated manual tracking errors. Stack: SQL Server, Backend APIs, Inventory & Delivery.
+
+### TaskBooks
+URL: https://princevanani.github.io/princevanani/projects/taskbooks-task-workflow-organizer/
+AI & Productivity · Shipped
+TaskBooks is a structured task and workflow organizer built for fast daily execution.
+Features:
+- Structured task organization
+- Workflow organization
+- Built for fast daily use
+Impact: Lightweight personal and team task tracking. Stack: HTML, JavaScript, Task Management. Repo: https://github.com/princevanani/TaskBooks
+
+### BucketList
+URL: https://princevanani.github.io/princevanani/projects/bucketlist-life-goals-tracker/
+AI & Productivity · Shipped
+BucketList is an interactive web app for tracking life goals and milestones.
+Features:
+- Life-goal tracking
+- Milestone tracking
+- Interactive web app
+Impact: Full-stack personal milestone app. Stack: JavaScript, Web App. Repo: https://github.com/princevanani/BucketList
+
+### Cosmos & Industrial Data Logger
+URL: https://princevanani.github.io/princevanani/projects/cosmos-industrial-monitoring-data-logger/
+Industrial & IoT · Production · Arastu Systems (Jan 2023 – Oct 2024)
+At Arastu Systems, Prince Vanani built Cosmos, an industrial monitoring system, and a custom Data Logger for high-frequency IoT telemetry. He also worked on APRS, an Automated Production Reporting System for Banas Dairy that measures machine, production and material-consumption data, calculates the stock, power and water required, and supports predictive analysis.
+Problem: Industrial plants produce high-frequency machine and production data that has to be captured reliably and turned into reports and forecasts.
+Who it is for: Industrial plants and dairies that need monitoring and production reporting.
+Features:
+- Cosmos industrial monitoring system
+- Custom Data Logger for high-frequency IoT telemetry
+- APRS: machine, production and material-consumption reporting
+- Calculates required stock, power and water
+- Predictive analysis
+Outcomes:
+- ~99% uptime
+- 20–30% lower operational cost
+Impact: ~99% uptime and 20–30% operational cost reduction. Stack: SQL Server, APIs, ThingWorx, IoT Telemetry. Repo: https://github.com/princevanani/Cosmos
+
+### Customized Client ERPs (DataNote & FormEzy)
+URL: https://princevanani.github.io/princevanani/projects/customized-client-erps-datanote-formezy/
+ERP & Finance · Shipped · Safal Infosoft (May 2025 – Aug 2026)
+At Safal Infosoft, Prince Vanani customized DataNote and FormEzy, Safal’s products, to each client’s requirements: all modules for Ecoplast, a plastic-film manufacturer, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics. He also resolved ERP and database issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes.
+Problem: Each business has its own processes, so a generic ERP configuration does not fit.
+Who it is for: Manufacturing and trading businesses that need an ERP built around their own workflows.
+Features:
+- All modules customized for Ecoplast (plastic-film manufacturing, roll packing)
+- Trading ERP for AAA Hydraulics
+- Customized ERP for Elite Electronics
+- Issue resolution for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes
+- DataNote: Safal Infosoft’s ERP on the OpenLogic framework; per public listings, clients can customize input screens with validations and keep control of their database
+- FormEzy: Safal Infosoft’s mobile-first form and data-automation platform; per public listings, with barcode scanning, location tracking, custom validations and open API integration
+Outcomes:
+- Client-specific workflows delivered without rewriting the core product
+- Solved roll-packing, intercompany, outstanding and inventory-costing problems for clients
+Impact: Client-specific workflows delivered on a configurable ERP base without rewriting core code. Stack: SQL Server, T-SQL, OpenLogic ERP (DataNote, FormEzy).
 
 ## Skills
 - Databases (Expert): MS SQL Server, T-SQL, MongoDB — Enterprise ERPs, multi-million-row workloads
@@ -487,7 +642,7 @@ Start from the actual execution plan, make predicates SARGable, remove scalar UD
 
 ## FAQ
 **Who is Prince Vanani?**
-Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He specializes in database performance optimization, stored procedure tuning and enterprise ERP workflows covering sales, inventory, manufacturing, production and accounting. He holds a B.E. in Computer Engineering from L.J. Institute of Engineering and Technology (2023). He currently works at Axone Infotech on production SQL Server performance and high availability. At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP for clients such as Ecoplast and AAA Hydraulics.
+Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He specializes in database performance optimization, stored procedure tuning and enterprise ERP workflows covering sales, inventory, manufacturing, production and accounting. He holds a B.E. in Computer Engineering from L.J. Institute of Engineering and Technology (2023). He currently works at Axone Infotech on production SQL Server performance and high availability. At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP for clients such as Ecoplast, AAA Hydraulics and Elite Electronics.
 
 **What does Prince Vanani specialize in?**
 Prince Vanani is a database developer who specializes in Microsoft SQL Server and T-SQL for high-volume ERP systems: execution plan analysis, indexing, stored procedure and query optimization, FIFO inventory costing, intercompany accounting, receivables reconciliation, production and QC tracking, and SQL Server Database Mirroring for high availability. He also builds backend APIs in Python, FastAPI, Node.js and ASP.NET Core.
@@ -517,7 +672,7 @@ For Narayan Powertech, an electrical equipment manufacturer, Prince Vanani diagn
 For Narayan Powertech, Prince Vanani defined overhead and variable cost heads (labour, electricity, rent, water) in the finished-goods rate, added correct rate calculation for raw materials and job work, built a new sales-order-wise opening-stock logic in place of item-wise opening stock, and corrected dispatches that had been booked against other sales orders.
 
 **How do you build a customized ERP covering all modules for a plastic-film manufacturer and a trading company?**
-At Safal Infosoft, Prince Vanani developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) to each client’s requirements: all modules for Ecoplast, a plastic-film manufacturer, and a trading ERP for AAA Hydraulics, and he fixed ERP issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes.
+At Safal Infosoft, Prince Vanani developed customized ERP systems on the OpenLogic ERP (DataNote and FormEzy) to each client’s requirements: all modules for Ecoplast, a plastic-film manufacturer, a trading ERP for AAA Hydraulics and a customized ERP for Elite Electronics, and he fixed ERP issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes.
 
 **How do you digitalize inventory, orders and delivery tracking for an unorganized supply business?**
 Prince Vanani developed AquaDrop at Digiflutters, a data-driven supply-management system for the unorganized water-capsule supply industry that tracks inventory, orders and deliveries with real-time stock consistency, streamlining dispatch and eliminating manual tracking errors.
@@ -538,7 +693,7 @@ In May 2026 Prince Vanani independently built SQL Agent, a monitoring and optimi
 Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.
 
 **Which clients and industries has Prince Vanani worked with?**
-At Safal Infosoft he developed customized ERP systems for Ecoplast (a plastic-film manufacturer, all modules) and AAA Hydraulics (trading), and resolved issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes. At Arastu Systems he worked on APRS, a production reporting system for Banas Dairy, plus industrial IoT monitoring. At Digiflutters he built a supply system for the water-capsule industry.
+At Safal Infosoft he developed customized ERP systems for Ecoplast (a plastic-film manufacturer, all modules), AAA Hydraulics (trading) and Elite Electronics, and resolved issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes. At Arastu Systems he worked on APRS, a production reporting system for Banas Dairy, plus industrial IoT monitoring. At Digiflutters he built a supply system for the water-capsule industry.
 
 **How can I contact Prince Vanani?**
 Email vananiprince820@gmail.com, or connect on LinkedIn (linkedin.com/in/princevanani) or GitHub (github.com/princevanani). He is based in Ahmedabad, Gujarat, India.

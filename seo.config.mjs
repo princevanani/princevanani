@@ -127,6 +127,22 @@ export default {
     },
   },
 
+  // SEO titles for project pages (keyed by PROJECTS[].id). Optional; falls back to "<name> | Prince Vanani".
+  projects: {
+    1: { title: 'EasyBooks: No-Code Customizable ERP | Prince Vanani' },
+    2: { title: 'SQL Agent: Automated DBA Tool for SQL Server | Prince Vanani' },
+    3: { title: 'FormPilot: OCR Form Auto-Fill Tool | Prince Vanani' },
+    4: { title: 'Zenith: On-Device Form Autofill Extension | Prince Vanani' },
+    5: { title: 'LeadOut: WhatsApp Outreach Automation | Prince Vanani' },
+    6: { title: "God's Eye: Monitoring Dashboard | Prince Vanani" },
+    7: { title: 'VENUS: AI Desktop Assistant (Real-Life Jarvis) | Prince Vanani' },
+    8: { title: 'AquaDrop: Water Capsule Supply App | Prince Vanani' },
+    9: { title: 'TaskBooks: Task & Workflow Organizer | Prince Vanani' },
+    10: { title: 'BucketList: Life Goals Tracker App | Prince Vanani' },
+    11: { title: 'Cosmos: Industrial Monitoring & Data Logger | Prince Vanani' },
+    12: { title: 'Customized ERPs on DataNote & FormEzy | Prince Vanani' },
+  },
+
   // SEO titles for guides (keyed by GUIDES[].id).
   guides: {
     'guide-sp-tuning-checklist': { title: 'SQL Server Stored Procedure Tuning Checklist | Prince Vanani' },
@@ -138,7 +154,7 @@ export default {
   faqIntro: [
     {
       q: 'Who is Prince Vanani?',
-      a: 'Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He specializes in database performance optimization, stored procedure tuning and enterprise ERP workflows covering sales, inventory, manufacturing, production and accounting. He holds a B.E. in Computer Engineering from L.J. Institute of Engineering and Technology (2023). He currently works at Axone Infotech on production SQL Server performance and high availability. At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP for clients such as Ecoplast and AAA Hydraulics.',
+      a: 'Prince Vanani is a database developer and ERP systems architect based in Ahmedabad, Gujarat, India. He specializes in database performance optimization, stored procedure tuning and enterprise ERP workflows covering sales, inventory, manufacturing, production and accounting. He holds a B.E. in Computer Engineering from L.J. Institute of Engineering and Technology (2023). He currently works at Axone Infotech on production SQL Server performance and high availability. At Safal Infosoft he developed customized ERP systems on the OpenLogic ERP for clients such as Ecoplast, AAA Hydraulics and Elite Electronics.',
     },
     {
       q: 'What does Prince Vanani specialize in?',
@@ -149,7 +165,7 @@ export default {
   faqOutro: [
     {
       q: 'Which clients and industries has Prince Vanani worked with?',
-      a: 'At Safal Infosoft he developed customized ERP systems for Ecoplast (a plastic-film manufacturer, all modules) and AAA Hydraulics (trading), and resolved issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes. At Arastu Systems he worked on APRS, a production reporting system for Banas Dairy, plus industrial IoT monitoring. At Digiflutters he built a supply system for the water-capsule industry.',
+      a: 'At Safal Infosoft he developed customized ERP systems for Ecoplast (a plastic-film manufacturer, all modules), AAA Hydraulics (trading) and Elite Electronics, and resolved issues for Narayan Powertech, Ethical Energies, Annkoot Agrofoods and Starpipes. At Arastu Systems he worked on APRS, a production reporting system for Banas Dairy, plus industrial IoT monitoring. At Digiflutters he built a supply system for the water-capsule industry.',
     },
     {
       q: 'How can I contact Prince Vanani?',

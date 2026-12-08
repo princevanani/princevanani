@@ -142,6 +142,13 @@ const guides = GUIDES.map((g) => {
   };
 });
 
+// Project detail pages: one per PROJECTS[] entry. No pseudo-dates are generated for them.
+const projects = PROJECTS.map((p) => {
+  const slug = p.slug || slugify(p.name);
+  return { ...p, slug, url: `${SITE}/projects/${slug}/`, seoTitle: config.projects?.[p.id]?.title || `${clip(p.name, 42)} | ${PROFILE.name}` };
+});
+const APP_CATEGORY = { 'ERP & Finance': 'BusinessApplication', 'DBA & Automation': 'DeveloperApplication', 'AI & Productivity': 'UtilitiesApplication', 'Industrial & IoT': 'BusinessApplication' };
+
 // FAQ = intro entries + one entry per case study (question/summary fields) + outro entries.
 // Case-study answers come from portfolio.ts so the numbers can never drift out of sync.
 const faqItems = [
@@ -198,9 +205,12 @@ const caseListNode = {
   itemListElement: cases.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: c.url, name: c.title })),
 };
 
-const projectNodes = PROJECTS.map((p) => p.githubUrl
-  ? { '@type': 'SoftwareSourceCode', name: p.name, description: p.summary, codeRepository: p.githubUrl, url: p.githubUrl, author: { '@id': ID.person } }
-  : { '@type': 'CreativeWork', name: p.name, description: p.summary, author: { '@id': ID.person }, genre: p.category });
+const projectNodes = projects.map((p) => ({
+  '@type': p.githubUrl ? ['SoftwareApplication', 'SoftwareSourceCode'] : 'SoftwareApplication',
+  '@id': `${p.url}#software`, name: p.name, description: p.overview || p.summary, url: p.url,
+  applicationCategory: APP_CATEGORY[p.category] || 'BusinessApplication', author: { '@id': ID.person },
+  ...(p.githubUrl ? { codeRepository: p.githubUrl, sameAs: p.githubUrl } : {}),
+}));
 
 const homeGraph = { '@context': 'https://schema.org', '@graph': [personNode, websiteNode, profilePageNode, faqNode, caseListNode, ...projectNodes] };
 
@@ -266,7 +276,7 @@ ${guides.length ? `    <section id="guides"><h2>Guides</h2><ul>
 ${guides.map((g) => `      <li><a href="${route(`/guides/${g.slug}/`)}">${esc(g.title)}</a>: ${esc(g.summary)}</li>`).join('\n')}
     </ul></section>
 ` : ''}    <section id="projects"><h2>Projects</h2><ul>
-${PROJECTS.map((p) => `      <li><strong>${p.githubUrl ? `<a href="${p.githubUrl}">${esc(p.name)}</a>` : esc(p.name)}</strong> (${esc(p.category)}, ${esc(p.status)}): ${esc(p.summary)} ${esc(p.impact)} Stack: ${esc(p.stack)}.</li>`).join('\n')}
+${projects.map((p) => `      <li><strong><a href="${route(`/projects/${p.slug}/`)}">${esc(p.name)}</a></strong> (${esc(p.category)}, ${esc(p.status)}): ${esc(p.tagline || p.summary)} ${esc(p.impact)} Stack: ${esc(p.stack)}.${p.githubUrl ? ` <a href="${p.githubUrl}">Source</a>.` : ''}</li>`).join('\n')}
     </ul></section>
     <section id="skills"><h2>Skills</h2><ul>
 ${SKILLS.map((s) => `      <li><strong>${esc(s.domain)}</strong> (${esc(s.proficiency)}): ${esc(s.technology)} — applied in ${esc(s.appliedIn)}</li>`).join('\n')}
@@ -455,6 +465,56 @@ ${related.length ? `<h2>Worked examples</h2><ul>${related.map((c) => `<li><a hre
   });
 }
 
+// ── Project detail pages ─────────────────────────────────────
+function projectPage(p) {
+  const desc = clip(p.overview || p.summary, 155);
+  const software = {
+    '@type': p.githubUrl ? ['SoftwareApplication', 'SoftwareSourceCode'] : 'SoftwareApplication',
+    '@id': `${p.url}#software`, name: p.name, description: p.overview || p.summary, url: p.url, mainEntityOfPage: p.url,
+    applicationCategory: APP_CATEGORY[p.category] || 'BusinessApplication', inLanguage: config.locale,
+    author: { '@id': ID.person }, creator: { '@id': ID.person }, image: ogImageUrl, isPartOf: { '@id': ID.site },
+    keywords: [p.category, ...p.stack.split(/,\s*|\s\/\s/).map((x) => x.trim()).filter(Boolean)].join(', '),
+    ...(p.features?.length ? { featureList: p.features } : {}),
+    ...(p.githubUrl ? { codeRepository: p.githubUrl, sameAs: p.githubUrl } : {}),
+    ...(isoPeriod(p.period) ? { temporalCoverage: isoPeriod(p.period) } : {}),
+    ...(p.builtAt && p.builtAt !== INDEPENDENT ? { sourceOrganization: { '@type': 'Organization', name: p.builtAt } } : {}),
+    ...(p.clients?.length ? { mentions: p.clients.map((n) => ({ '@type': 'Organization', name: n })) } : {}),
+  };
+  const crumbs = {
+    '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: URL_HOME },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: `${URL_HOME}#projects` },
+      { '@type': 'ListItem', position: 3, name: p.name, item: p.url },
+    ]
+  };
+  const related = cases.filter((c) => p.relatedCaseIds?.includes(c.id));
+  const others = projects.filter((o) => o.id !== p.id);
+  return pageShell({
+    title: p.seoTitle, description: desc, canonical: p.url, type: 'article',
+    ld: [{ '@context': 'https://schema.org', '@graph': [personNode, websiteNode, software, crumbs] }],
+    body: `${siteNav()}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${route('/')}">Home</a> › <a href="${route('/#projects')}">Projects</a> › ${esc(p.name)}</nav>
+<article>
+<h1>${esc(p.name)}</h1>
+<p><em>${esc(p.category)} · ${esc(p.status)} · by <a href="${route('/about/')}">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
+${p.builtAt ? `<p><strong>${p.builtAt === INDEPENDENT ? 'Built as' : 'Built at'}:</strong> ${esc(p.builtAt)}${p.period ? ` · ${esc(p.period)}` : ''}</p>` : ''}
+${p.tagline ? `<h2>${esc(p.tagline)}</h2>` : ''}
+<p class="tldr"><strong>Overview:</strong> ${esc(p.overview || p.summary)}</p>
+${p.problem ? `<h2>Problem it solves</h2><p>${esc(p.problem)}</p>` : ''}
+${p.audience ? `<h2>Who it is for</h2><p>${esc(p.audience)}</p>` : ''}
+${p.features?.length ? `<h2>Key features</h2><ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+${p.outcomes?.length ? `<h2>Outcomes</h2><ul>${p.outcomes.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+<h2>Tech stack</h2><p>${esc(p.stack)}</p>
+${p.clients?.length ? `<p><strong>Clients:</strong> ${esc(p.clients.join(', '))}</p>` : ''}
+${p.githubUrl ? `<p><a href="${p.githubUrl}" rel="me">View the source on GitHub</a></p>` : ''}
+${related.length ? `<h2>Related case studies</h2><ul>${related.map((c) => `<li><a href="${route(`/case-studies/${c.slug}/`)}">${esc(c.title)}</a>: ${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</li>`).join('')}</ul>` : ''}
+</article>
+<aside><h2>More projects</h2><ul>
+${others.map((o) => `<li><a href="${route(`/projects/${o.slug}/`)}">${esc(o.name)}</a></li>`).join('\n')}
+</ul></aside>`,
+  });
+}
+
 // ── robots / sitemap / llms ──────────────────────────────────
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Meta-ExternalAgent', 'CCBot', 'Bingbot', 'Googlebot', 'DuckDuckBot', 'Amazonbot', 'cohere-ai', 'YouBot'];
 const robots = `# ${SITE} — everything is public and welcome to be crawled, indexed and cited.
@@ -472,6 +532,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${SITE}/about/</loc><lastmod>${ABOUT_DATE}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
 ${cases.map((c) => `  <url><loc>${c.url}</loc><lastmod>${c.pageDate}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
 ${guides.map((g) => `  <url><loc>${g.url}</loc><lastmod>${g.pageDate}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
+${projects.map((p) => `  <url><loc>${p.url}</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>`).join('\n')}
 </urlset>
 `;
 
@@ -494,7 +555,7 @@ ${cases.map((c) => `- [${c.title}](${c.url}): ${c.beforeMetric} → ${c.afterMet
 ${guides.map((g) => `- [${g.title}](${g.url}): ${g.summary}`).join('\n')}
 
 ## Projects
-${PROJECTS.map((p) => `- [${p.name}](${p.githubUrl || URL_HOME + '#projects'}): ${p.summary}`).join('\n')}
+${projects.map((p) => `- [${p.name}](${p.url}): ${p.tagline || p.summary}`).join('\n')}
 
 ## Contact & profiles
 - Email: ${PROFILE.email}
@@ -538,7 +599,7 @@ ${cases.map((c) => `### ${c.title}\nURL: ${c.url}\n${c.employer ? `${deliveredLa
 ${guides.map((g) => `### ${g.title}\nURL: ${g.url}\nQuestion: ${g.question}\n${g.summary}\n${g.steps.map((st, i) => `${i + 1}. ${st.name}: ${st.detail}`).join('\n')}`).join('\n\n')}
 
 ## Projects
-${PROJECTS.map((p) => `- **${p.name}** (${p.category}, ${p.status}) — ${p.summary} Impact: ${p.impact} Stack: ${p.stack}.${p.githubUrl ? ` Repo: ${p.githubUrl}` : ''}`).join('\n')}
+${projects.map((p) => `### ${p.name}\nURL: ${p.url}\n${p.category} · ${p.status}${p.builtAt ? ` · ${p.builtAt === INDEPENDENT ? 'Independent project' : p.builtAt}${p.period ? ` (${p.period})` : ''}` : ''}\n${p.overview || p.summary}\n${p.problem ? `Problem: ${p.problem}\n` : ''}${p.audience ? `Who it is for: ${p.audience}\n` : ''}${p.features?.length ? `Features:\n${p.features.map((f) => `- ${f}`).join('\n')}\n` : ''}${p.outcomes?.length ? `Outcomes:\n${p.outcomes.map((f) => `- ${f}`).join('\n')}\n` : ''}Impact: ${p.impact} Stack: ${p.stack}.${p.githubUrl ? ` Repo: ${p.githubUrl}` : ''}`).join('\n\n')}
 
 ## Skills
 ${SKILLS.map((s) => `- ${s.domain} (${s.proficiency}): ${s.technology} — ${s.appliedIn}`).join('\n')}
@@ -579,6 +640,7 @@ write(join(outDir, 'llms-full.txt'), llmsFull);
 for (const c of cases) write(join(outDir, 'case-studies', c.slug, 'index.html'), casePage(c));
 write(join(outDir, 'about', 'index.html'), aboutPage());
 for (const g of guides) write(join(outDir, 'guides', g.slug, 'index.html'), guidePage(g));
+for (const p of projects) write(join(outDir, 'projects', p.slug, 'index.html'), projectPage(p));
 write(resolve('./seo-generated/head.html'), homeHead);
 write(resolve('./seo-generated/body.html'), homeBody);
 
@@ -588,5 +650,5 @@ if (existsSync(indexPath)) {
 } else {
   console.log(`ℹ no index.html at ${indexPath} — paste seo-generated/head.html into <head> and body.html outside the React mount point (or pass --index).`);
 }
-console.log(`✔ wrote robots.txt, sitemap.xml, llms.txt, llms-full.txt and ${cases.length} case-study pages, ${guides.length} guide(s) and the About page to ${outDir}`);
+console.log(`✔ wrote robots.txt, sitemap.xml, llms.txt, llms-full.txt and ${cases.length} case-study pages, ${guides.length} guide(s), ${projects.length} project page(s) and the About page to ${outDir}`);
 console.log(`  Site URL: ${SITE}`);
