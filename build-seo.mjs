@@ -24,7 +24,7 @@ const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i
 const dataPath = resolve(arg('data', './src/data/portfolioData.ts'));
 const outDir = resolve(arg('out', './public'));
 const indexPath = resolve(arg('index', './index.html'));
-const SITE = (config.siteUrl).replace(/\/+$/, '');
+const SITE = (process.env.SITE_URL || config.siteUrl).replace(/\/+$/, '');
 const BASE_PATH = (() => {
   try {
     return new URL(SITE).pathname.replace(/\/+$/, '');
@@ -53,9 +53,34 @@ const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 const slugify = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 const clip = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
-const firstSentence = (s) => (s.match(/^.*?[.!?](\s|$)/) || [s])[0].trim();
+const firstSentence = (s = '') => (s.match(/^.*?[.!?](?:\s|$)/) || [s])[0].trim();
 const write = (p, c) => { mkdirSync(resolve(p, '..'), { recursive: true }); writeFileSync(p, c); };
 
+function requireDate(value, field) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error(`${field} must have an explicit date in YYYY-MM-DD format. Received: ${value}`);
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`${field} contains an invalid calendar date: ${value}`);
+  }
+
+  return value;
+}
+
+function optionalDate(value, field) {
+  return value ? requireDate(value, field) : undefined;
+}
+
+function validateDateOrder(publishedDate, lastModified, field) {
+  if (publishedDate && publishedDate > lastModified) {
+    throw new Error(
+      `${field}: publishedDate cannot be later than lastModified.`
+    );
+  }
+}
 const URL_HOME = `${SITE}/`;
 const ID = { person: `${SITE}/#person`, site: `${SITE}/#website`, profile: `${SITE}/#profilepage` };
 const ogImageUrl = `${SITE}${config.ogImage}`;
@@ -67,52 +92,33 @@ const [instName, instCity] = (() => {
 
 const MONTHS = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 
-function hashSeed(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function deterministicDateInPeriod(seed, periodStr) {
-  const m = [...(periodStr || '').matchAll(/([A-Z][a-z]{2})\s+(\d{4})/g)];
-  const todayMs = Date.parse(`${TODAY}T00:00:00Z`);
-  let startMs = Date.parse('2025-01-01T00:00:00Z');
-  let endMs = todayMs;
-
-  if (m.length >= 1) {
-    startMs = Date.parse(`${m[0][2]}-${MONTHS[m[0][1]]}-01T00:00:00Z`);
-    if (m.length >= 2) {
-      const endYear = Number(m[1][2]);
-      const endMonth = Number(MONTHS[m[1][1]]);
-      const lastDay = new Date(Date.UTC(endYear, endMonth, 0)).getUTCDate();
-      endMs = Math.min(todayMs, Date.UTC(endYear, endMonth - 1, lastDay));
-    } else if (!/Present|[–-]/.test(periodStr || '')) {
-      const y = Number(m[0][2]);
-      const mo = Number(MONTHS[m[0][1]]);
-      const lastDay = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-      endMs = Math.min(todayMs, Date.UTC(y, mo - 1, lastDay));
-    }
-  }
-
-  if (endMs < startMs) endMs = startMs;
-  const dayMs = 86400000;
-  const spanDays = Math.max(1, Math.floor((endMs - startMs) / dayMs) + 1);
-  const offsetDays = hashSeed(seed) % spanDays;
-  return new Date(startMs + offsetDays * dayMs).toISOString().slice(0, 10);
-}
-
 const cases = CASE_STUDIES.map((cs) => {
   const c = config.caseStudies?.[cs.id] || {};
   const slug = c.slug || slugify(cs.title);
+
+  const lastModified = requireDate(
+    cs.lastModified,
+    `CASE_STUDIES.${cs.id}.lastModified`
+  );
+
+  const publishedDate = optionalDate(
+    cs.publishedDate,
+    `CASE_STUDIES.${cs.id}.publishedDate`
+  );
+
+  validateDateOrder(
+    publishedDate,
+    lastModified,
+    `CASE_STUDIES.${cs.id}`
+  );
+
   return {
     ...cs,
     slug,
     url: `${SITE}/case-studies/${slug}/`,
     seoTitle: c.title || `${clip(cs.title, 50)} | ${PROFILE.name}`,
-    pageDate: deterministicDateInPeriod(cs.id, cs.period || current.period),
+    lastModified,
+    publishedDate,
   };
 });
 
@@ -128,17 +134,56 @@ const isoPeriod = (p) => {
   return `${a}/${m[1] ? `${m[1][2]}-${MONTHS[m[1][1]]}` : TODAY.slice(0, 7)}`;
 };
 
-const HOME_DATE = deterministicDateInPeriod('home-profile-page', current.period);
-const ABOUT_DATE = deterministicDateInPeriod('about-profile-page', current.period);
+const HOME_DATE = requireDate(PROFILE.lastModified, 'PROFILE.lastModified');
+const ABOUT_DATE = requireDate(ABOUT.lastModified, 'ABOUT.lastModified');
+
+const HOME_PUBLISHED_DATE = optionalDate(
+  PROFILE.publishedDate,
+  'PROFILE.publishedDate'
+);
+
+const ABOUT_PUBLISHED_DATE = optionalDate(
+  ABOUT.publishedDate,
+  'ABOUT.publishedDate'
+);
+
+validateDateOrder(
+  HOME_PUBLISHED_DATE,
+  HOME_DATE,
+  'PROFILE'
+);
+
+validateDateOrder(
+  ABOUT_PUBLISHED_DATE,
+  ABOUT_DATE,
+  'ABOUT'
+);
 
 const guides = GUIDES.map((g) => {
-  const firstRel = CASE_STUDIES.find((cs) => g.relatedCaseIds?.includes(cs.id));
-  const pageDate = deterministicDateInPeriod(g.id, firstRel?.period || current.period);
+  const lastModified = requireDate(
+    g.lastModified,
+    `GUIDES.${g.id}.lastModified`
+  );
+
+  const publishedDate = optionalDate(
+    g.publishedDate,
+    `GUIDES.${g.id}.publishedDate`
+  );
+
+  validateDateOrder(
+    publishedDate,
+    lastModified,
+    `GUIDES.${g.id}`
+  );
+
   return {
     ...g,
     url: `${SITE}/guides/${g.slug}/`,
-    seoTitle: config.guides?.[g.id]?.title || `${clip(g.title, 42)} | ${PROFILE.name}`,
-    pageDate,
+    seoTitle:
+      config.guides?.[g.id]?.title ||
+      `${clip(g.title, 42)} | ${PROFILE.name}`,
+    lastModified,
+    publishedDate,
   };
 });
 
@@ -192,7 +237,10 @@ const websiteNode = {
 const profilePageNode = {
   '@type': 'ProfilePage', '@id': ID.profile, url: URL_HOME, name: config.homeTitle,
   isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person },
-  datePublished: HOME_DATE, dateModified: HOME_DATE, inLanguage: config.locale, about: { '@id': ID.person },
+  ...(HOME_PUBLISHED_DATE ? { datePublished: HOME_PUBLISHED_DATE } : {}),
+  dateModified: HOME_DATE,
+  inLanguage: config.locale,
+  about: { '@id': ID.person },
 };
 
 const faqNode = {
@@ -215,7 +263,15 @@ const projectNodes = projects.map((p) => ({
 const homeGraph = { '@context': 'https://schema.org', '@graph': [personNode, websiteNode, profilePageNode, faqNode, caseListNode, ...projectNodes] };
 
 // ── shared <head> builder ────────────────────────────────────
-function headTags({ title, description, canonical, type = 'website', extraLd = [], published }) {
+function headTags({
+  title,
+  description,
+  canonical,
+  type = 'website',
+  extraLd = [],
+  published,
+  modified,
+}) {
   return [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
@@ -239,7 +295,7 @@ function headTags({ title, description, canonical, type = 'website', extraLd = [
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${esc(PROFILE.name)} — ${esc(PROFILE.title)}" />`,
-    ...(type === 'article' ? [`<meta property="article:author" content="${PROFILE.linkedin}" />`, `<meta property="article:modified_time" content="${TODAY}" />`, ...(published ? [`<meta property="article:published_time" content="${published}" />`] : [])] : []),
+    ...(type === 'article' ? [`<meta property="article:author" content="${PROFILE.linkedin}" />`, ...(modified ? [`<meta property="article:modified_time" content="${modified}" />`] : []), ...(published ? [`<meta property="article:published_time" content="${published}" />`] : [])] : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
@@ -296,12 +352,29 @@ const footerHtml = `<footer>
 <p>Written by <a href="${route('/about/')}">${esc(PROFILE.name)}</a> — ${esc(PROFILE.title)}, ${esc(PROFILE.location)}. <a href="${PROFILE.github}" rel="me">GitHub</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="mailto:${esc(PROFILE.email)}">Email</a></p>
 <p>Client data, schemas and records are anonymized; SQL shown is a sanitized concept pattern.</p>
 </footer>`;
-const pageShell = ({ title, description, canonical, type, ld: ldDocs, body }) => `<!doctype html>
+const pageShell = ({
+  title,
+  description,
+  canonical,
+  type,
+  ld: ldDocs,
+  body,
+  published,
+  modified,
+}) => `<!doctype html>
 <html lang="${config.locale}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-${headTags({ title, description, canonical, type, extraLd: ldDocs })}
+${headTags({
+  title,
+  description,
+  canonical,
+  type,
+  extraLd: ldDocs,
+  published,
+  modified,
+})}
 <style>${PAGE_CSS}</style>
 </head>
 <body>
@@ -319,7 +392,7 @@ function casePage(c) {
   const desc = clip(c.summary ? c.summary.replace(/^Prince Vanani\s+/, '') : `${c.improvementPct}: ${c.beforeMetric} → ${c.afterMetric}. ${firstSentence(c.problem)}`, 155);
   const article = {
     '@type': 'TechArticle', '@id': `${c.url}#article`, headline: clip(c.title, 110), description: desc, url: c.url,
-    mainEntityOfPage: c.url, inLanguage: config.locale, datePublished: c.pageDate, dateModified: c.pageDate, proficiencyLevel: 'Expert',
+    mainEntityOfPage: c.url, inLanguage: config.locale, ...(c.publishedDate ? { datePublished: c.publishedDate } : {}), dateModified: c.lastModified, proficiencyLevel: 'Expert',
     author: { '@id': ID.person }, publisher: { '@id': ID.person }, image: ogImageUrl,
     about: [c.module, c.erpSystem, ...(c.industry ? [c.industry] : []), 'Microsoft SQL Server'], keywords: [...(c.tools || config.keywords.slice(1, 6)), c.module, ...(c.client ? [c.client] : [])].join(', '),
     ...(c.client ? { mentions: c.client.split(/,\s*/).map((n) => ({ '@type': 'Organization', name: n })) } : {}),
@@ -342,7 +415,9 @@ function casePage(c) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-${headTags({ title: c.seoTitle, description: desc, canonical: c.url, type: 'article', extraLd: [ldDoc] })}
+${headTags({
+    title: c.seoTitle, description: desc, canonical: c.url, type: 'article', extraLd: [ldDoc], published: c.publishedDate, modified: c.lastModified,
+  })}
 <style>${PAGE_CSS}</style>
 </head>
 <body>
@@ -389,7 +464,7 @@ function aboutPage() {
   const desc = clip(ABOUT.short, 158);
   const aboutNode = {
     '@type': 'AboutPage', '@id': `${url}#aboutpage`, url, name: title, description: desc,
-    isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person }, inLanguage: config.locale, datePublished: ABOUT_DATE, dateModified: ABOUT_DATE,
+    isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person }, inLanguage: config.locale, ...(ABOUT_PUBLISHED_DATE ? { datePublished: ABOUT_PUBLISHED_DATE } : {}), dateModified: ABOUT_DATE,
   };
   const crumbs = {
     '@type': 'BreadcrumbList', itemListElement: [
@@ -434,7 +509,11 @@ function guidePage(g) {
   };
   const article = {
     '@type': 'TechArticle', '@id': `${g.url}#article`, headline: clip(g.title, 110), description: desc, url: g.url,
-    mainEntityOfPage: g.url, inLanguage: config.locale, datePublished: g.pageDate, dateModified: g.pageDate, proficiencyLevel: 'Expert',
+    mainEntityOfPage: g.url,
+    inLanguage: config.locale,
+    ...(g.publishedDate ? { datePublished: g.publishedDate } : {}),
+    dateModified: g.lastModified,
+    proficiencyLevel: 'Expert',
     author: { '@id': ID.person }, publisher: { '@id': ID.person }, image: ogImageUrl, isPartOf: { '@id': ID.site },
     about: ['Microsoft SQL Server', 'Stored procedure optimization'],
   };
@@ -447,7 +526,12 @@ function guidePage(g) {
   };
   const related = cases.filter((c) => g.relatedCaseIds?.includes(c.id));
   return pageShell({
-    title: g.seoTitle, description: desc, canonical: g.url, type: 'article',
+    title: g.seoTitle,
+    description: desc,
+    canonical: g.url,
+    type: 'article',
+    published: g.publishedDate,
+    modified: g.lastModified,
     ld: [{ '@context': 'https://schema.org', '@graph': [personNode, websiteNode, article, howto, crumbs] }],
     body: `${siteNav()}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${route('/')}">Home</a> › <a href="${route('/#guides')}">Guides</a> › Stored procedure tuning</nav>
@@ -530,8 +614,8 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${URL_HOME}</loc><lastmod>${HOME_DATE}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
   <url><loc>${SITE}/about/</loc><lastmod>${ABOUT_DATE}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-${cases.map((c) => `  <url><loc>${c.url}</loc><lastmod>${c.pageDate}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
-${guides.map((g) => `  <url><loc>${g.url}</loc><lastmod>${g.pageDate}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
+${cases.map((c) => `  <url><loc>${c.url}</loc><lastmod>${c.lastModified}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
+${guides.map((g) => `  <url><loc>${g.url}</loc><lastmod>${g.lastModified}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`).join('\n')}
 ${projects.map((p) => `  <url><loc>${p.url}</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>`).join('\n')}
 </urlset>
 `;
@@ -627,7 +711,12 @@ function inject(html) {
       .replace(/<\/head>/i, `${headBlock}\n</head>`);
   }
   if (html.includes(B0)) html = replaceBlock(html, B0, B1, bodyBlock);
-  else if (/<div\s+id=["']root["'][^>]*>/i.test(html)) html = html.replace(/(<div\s+id=["']root["'][^>]*>)/i, `$1\n${bodyBlock}\n`);
+  else if (/<div\s+id=["']root["'][^>]*>/i.test(html)) {
+    html = html.replace(
+      /(<div\s+id=["']root["'][^>]*>)/i,
+      `${bodyBlock}\n$1`
+    );
+  }
   else html = html.replace(/<body[^>]*>/i, (m) => `${m}\n${bodyBlock}\n`);
   return html;
 }
