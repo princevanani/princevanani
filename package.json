@@ -7,12 +7,12 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-  "dev": "vite",
-  "typecheck": "tsc -b",
-  "seo": "tsx build-seo.mjs",
-  "build": "npm run typecheck && npm run seo && vite build",
-  "preview": "vite preview"
-},
+    "dev": "vite",
+    "typecheck": "tsc -b",
+    "seo": "tsx build-seo.mjs",
+    "build": "npm run typecheck && npm run seo && vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
