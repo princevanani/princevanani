@@ -458,46 +458,30 @@ ${guides.filter((g) => g.relatedCaseIds?.includes(c.id)).map((g) => `<p>Related 
 
 
 // ── About page ───────────────────────────────────────────────
+// ── About route: redirect to the main portfolio ──────────────
 function aboutPage() {
-  const url = `${SITE}/about/`;
-  const title = `About Prince Vanani | Database Developer & ERP Architect`;
-  const desc = clip(ABOUT.short, 158);
-  const aboutNode = {
-    '@type': 'AboutPage', '@id': `${url}#aboutpage`, url, name: title, description: desc,
-    isPartOf: { '@id': ID.site }, mainEntity: { '@id': ID.person }, inLanguage: config.locale, ...(ABOUT_PUBLISHED_DATE ? { datePublished: ABOUT_PUBLISHED_DATE } : {}), dateModified: ABOUT_DATE,
-  };
-  const crumbs = {
-    '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: URL_HOME },
-      { '@type': 'ListItem', position: 2, name: 'About', item: url },
-    ]
-  };
-  return pageShell({
-    title, description: desc, canonical: url, type: 'profile',
-    ld: [{ '@context': 'https://schema.org', '@graph': [personNode, websiteNode, aboutNode, crumbs] }],
-    body: `${siteNav('about')}
-<article>
-<h1>About ${esc(PROFILE.name)}</h1>
-<p class="tldr"><strong>${esc(ABOUT.headline)}</strong><br>${esc(ABOUT.short)}</p>
-${ABOUT.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n')}
-<h2>Facts at a glance</h2>
-<dl class="facts">
-${ABOUT.factsAtGlance.map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('\n')}
-</dl>
-<h2>What Prince Vanani works on</h2>
-<ul>${ABOUT.focusAreas.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-<h2>Industries</h2>
-<ul>${ABOUT.industries.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-${(ABOUT.clients || []).length ? `<h2>Clients worked with</h2>\n<ul>${ABOUT.clients.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>\n` : ''}<h2>How he works</h2>
-<ul>${ABOUT.approach.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-<h2>Experience trail</h2>
-<ul>${EXPERIENCES.map((e) => `<li><strong>${esc(e.company)}</strong>, ${esc(e.role)} (${esc(e.period)}): ${esc(e.keyImpact)}</li>`).join('')}</ul>
-<h2>Case studies</h2>
-<ul>${cases.map((c) => `<li><a href="${route(`/case-studies/${c.slug}/`)}">${esc(c.title)}</a>${c.employer ? ` (${esc(c.employer)}${c.period ? `, ${esc(c.period)}` : ''}${c.client ? `; client: ${esc(c.client)}` : ''})` : ''}</li>`).join('')}</ul>
-<h2>Contact</h2>
-<p><a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a> · <a href="${PROFILE.linkedin}" rel="me">LinkedIn</a> · <a href="${PROFILE.github}" rel="me">GitHub</a></p>
-</article>`,
-  });
+  const homeUrl = URL_HOME;
+  const homePath = route('/');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirecting to Prince Vanani's Portfolio</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="${homeUrl}" />
+  <meta http-equiv="refresh" content="0; url=${homePath}" />
+</head>
+<body>
+  <p>Redirecting to
+    <a href="${homePath}">Prince Vanani's portfolio</a>.
+  </p>
+  <script>
+    window.location.replace(${JSON.stringify(homePath)});
+  </script>
+</body>
+</html>`;
 }
 
 // ── Guide pages ──────────────────────────────────────────────
