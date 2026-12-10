@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import {
   BookOpen,
@@ -22,6 +23,7 @@ import { CaseStudiesView } from './components/CaseStudiesView';
 import { ProjectsView } from './components/ProjectsView';
 import { GuidesView } from './components/GuidesView';
 import { RecruiterView } from './components/RecruiterView';
+import { AboutView } from './components/About';
 import { BootLoader } from './components/BootLoader';
 import { NotFoundView } from './components/NotFoundView';
 import { resolveRoute } from './utils/router';
@@ -37,36 +39,57 @@ function getInitialRoute() {
   } catch {
     // ignore storage errors
   }
+
   return resolveRoute(window.location.pathname, window.location.hash);
 }
 
 export function App() {
   const initialRoute = getInitialRoute();
+
   const [booting, setBooting] = useState<boolean>(!initialRoute);
-  const [mode, setMode] = useState<'studio' | 'recruiter'>(initialRoute?.mode ?? 'studio');
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialRoute?.tab ?? 'erp-home');
-  const [selectedNodeId, setSelectedNodeId] = useState<string>(initialRoute?.nodeId ?? 'mod-home');
-  const [selectedCaseId, setSelectedCaseId] = useState<string>(initialRoute?.caseId ?? CASE_STUDIES[0].id);
+  const [mode, setMode] = useState<'studio' | 'recruiter' | 'about'>(
+    initialRoute?.mode ?? 'studio'
+  );
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(
+    initialRoute?.tab ?? 'erp-home'
+  );
+  const [selectedNodeId, setSelectedNodeId] = useState<string>(
+    initialRoute?.nodeId ?? 'mod-home'
+  );
+  const [selectedCaseId, setSelectedCaseId] = useState<string>(
+    initialRoute?.caseId ?? CASE_STUDIES[0].id
+  );
   const [selectedProjectId, setSelectedProjectId] = useState<number | undefined>(
     initialRoute?.projectId
   );
-  const [notFoundPath, setNotFoundPath] = useState<string>(initialRoute?.requestedPath ?? '');
+  const [notFoundPath, setNotFoundPath] = useState<string>(
+    initialRoute?.requestedPath ?? ''
+  );
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const syncFromUrl = () => {
       const target = resolveRoute(window.location.pathname, window.location.hash);
       if (!target) return;
+
       setBooting(false);
       setMode(target.mode);
       setActiveTab(target.tab);
       setSelectedNodeId(target.nodeId);
+
       if (target.caseId) setSelectedCaseId(target.caseId);
+
       setSelectedProjectId(target.projectId);
+
       if (target.requestedPath) setNotFoundPath(target.requestedPath);
+
       requestAnimationFrame(() => {
-        const details = document.getElementById('seo-content-details') as HTMLDetailsElement | null;
+        const details = document.getElementById(
+          'seo-content-details'
+        ) as HTMLDetailsElement | null;
+
         if (details) details.open = false;
+
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
     };
@@ -74,8 +97,10 @@ export function App() {
     if (initialRoute) {
       syncFromUrl();
     }
+
     window.addEventListener('hashchange', syncFromUrl);
     window.addEventListener('popstate', syncFromUrl);
+
     return () => {
       window.removeEventListener('hashchange', syncFromUrl);
       window.removeEventListener('popstate', syncFromUrl);
@@ -83,6 +108,7 @@ export function App() {
   }, []);
 
   const [sqlText, setSqlText] = useState<string>(PRESET_QUERIES[0].sql);
+
   const [queryResult, setQueryResult] = useState<QueryResult>(() =>
     executeSimulatedSql(PRESET_QUERIES[0].sql)
   );
@@ -98,15 +124,22 @@ export function App() {
     runSql(sql);
   };
 
-  const handleSelectTab = (nodeId: string, tab: WorkspaceTab, caseStudyId?: string) => {
+  const handleSelectTab = (
+    nodeId: string,
+    tab: WorkspaceTab,
+    caseStudyId?: string
+  ) => {
     setSelectedNodeId(nodeId);
+
     if (caseStudyId) setSelectedCaseId(caseStudyId);
+
     setActiveTab(tab);
   };
 
   return (
     <div className="app-shell">
       {booting && <BootLoader onComplete={() => setBooting(false)} />}
+
       {/* Top SSMS + ERP Royal Purple Header */}
       <header className="ssms-header no-print">
         <div className="brand-cluster">
@@ -120,7 +153,9 @@ export function App() {
               {drawerOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
           )}
+
           <div className="brand-badge">{PROFILE.initials}</div>
+
           <div className="brand-title">
             <span>{PROFILE.name}</span>
             <span className="server-pill hide-sm">
@@ -140,6 +175,7 @@ export function App() {
           >
             GitHub <ExternalLink size={12} />
           </a>
+
           <a
             href={PROFILE.linkedin}
             target="_blank"
@@ -164,22 +200,28 @@ export function App() {
 
           <button
             className="btn-ribbon btn-ribbon-primary"
-            onClick={() => setMode((m) => (m === 'studio' ? 'recruiter' : 'studio'))}
+            onClick={() =>
+              setMode((m) => (m === 'recruiter' ? 'studio' : 'recruiter'))
+            }
           >
-            {mode === 'studio' ? (
+            {mode === 'recruiter' ? (
               <>
-                <UserCheck size={14} /> 1-Click Recruiter View
+                <Database size={14} /> SQL & ERP Studio
               </>
             ) : (
               <>
-                <Database size={14} /> SQL & ERP Studio
+                <UserCheck size={14} /> 1-Click Recruiter View
               </>
             )}
           </button>
         </div>
       </header>
 
-      {mode === 'recruiter' ? (
+      {/* About Page */}
+      {mode === 'about' ? (
+        <AboutView />
+      ) : mode === 'recruiter' ? (
+        /* Dedicated Recruiter / Resume View */
         <RecruiterView onSwitchToStudio={() => setMode('studio')} />
       ) : (
         <>
@@ -192,24 +234,30 @@ export function App() {
               >
                 <Layers size={14} /> ERP Overview
               </button>
+
               <button
                 className={`toolbar-btn ${activeTab === 'sql-studio' ? 'active' : ''}`}
                 onClick={() => setActiveTab('sql-studio')}
               >
                 <Terminal size={14} /> SQL Query Studio
               </button>
+
               <button
                 className={`toolbar-btn ${activeTab === 'case-studies' ? 'active' : ''}`}
-                onClick={() => handleSelectTab(`mod-${CASE_STUDIES[0].id}`, 'case-studies')}
+                onClick={() =>
+                  handleSelectTab(`mod-${CASE_STUDIES[0].id}`, 'case-studies')
+                }
               >
                 <Briefcase size={14} /> ERP War Stories ({CASE_STUDIES.length})
               </button>
+
               <button
                 className={`toolbar-btn ${activeTab === 'guides' ? 'active' : ''}`}
                 onClick={() => handleSelectTab('mod-guides', 'guides')}
               >
                 <BookOpen size={14} /> Playbooks ({GUIDES.length})
               </button>
+
               <button
                 className={`toolbar-btn ${activeTab === 'projects' ? 'active' : ''}`}
                 onClick={() => handleSelectTab('mod-proj', 'projects')}
@@ -219,7 +267,10 @@ export function App() {
             </div>
 
             <div className="toolbar-group hide-sm">
-              <button className="toolbar-btn toolbar-run" onClick={() => runSql(sqlText)}>
+              <button
+                className="toolbar-btn toolbar-run"
+                onClick={() => runSql(sqlText)}
+              >
                 <Play size={13} fill="#ffffff" /> Execute Query
               </button>
             </div>
@@ -245,24 +296,28 @@ export function App() {
                 >
                   <Layers size={13} /> ERP_Overview.dash
                 </button>
+
                 <button
                   className={`tab-item ${activeTab === 'sql-studio' ? 'active' : ''}`}
                   onClick={() => setActiveTab('sql-studio')}
                 >
                   <Terminal size={13} /> SQLQuery1.sql
                 </button>
+
                 <button
                   className={`tab-item ${activeTab === 'case-studies' ? 'active' : ''}`}
                   onClick={() => setActiveTab('case-studies')}
                 >
                   <Briefcase size={13} /> ERP_CaseStudies.md
                 </button>
+
                 <button
                   className={`tab-item ${activeTab === 'guides' ? 'active' : ''}`}
                   onClick={() => setActiveTab('guides')}
                 >
                   <BookOpen size={13} /> Playbooks.md
                 </button>
+
                 <button
                   className={`tab-item ${activeTab === 'projects' ? 'active' : ''}`}
                   onClick={() => setActiveTab('projects')}
@@ -275,10 +330,13 @@ export function App() {
               <div className="workspace-content">
                 {activeTab === 'erp-home' && (
                   <ErpDashboardView
-                    onNavigateTab={(tab, caseId) => handleSelectTab('mod-home', tab, caseId)}
+                    onNavigateTab={(tab, caseId) =>
+                      handleSelectTab('mod-home', tab, caseId)
+                    }
                     onRunPresetSql={runSql}
                   />
                 )}
+
                 {activeTab === 'sql-studio' && (
                   <QueryStudio
                     sqlText={sqlText}
@@ -287,12 +345,14 @@ export function App() {
                     result={queryResult}
                   />
                 )}
+
                 {activeTab === 'case-studies' && (
                   <CaseStudiesView
                     selectedCaseId={selectedCaseId}
                     onSelectCase={setSelectedCaseId}
                   />
                 )}
+
                 {activeTab === 'guides' && (
                   <GuidesView
                     onOpenCaseStudy={(caseId) =>
@@ -300,14 +360,20 @@ export function App() {
                     }
                   />
                 )}
+
                 {activeTab === 'projects' && (
                   <ProjectsView selectedProjectId={selectedProjectId} />
                 )}
+
                 {activeTab === 'not-found' && (
                   <NotFoundView
                     requestedPath={notFoundPath}
                     onNavigate={(tab) => {
-                      window.history.pushState(null, '', import.meta.env.BASE_URL || '/');
+                      window.history.pushState(
+                        null,
+                        '',
+                        import.meta.env.BASE_URL || '/'
+                      );
                       handleSelectTab('mod-home', tab);
                     }}
                   />
@@ -322,8 +388,11 @@ export function App() {
               <span>Connected: {PROFILE.serverInstance}</span>
               <span className="hide-sm">DB: {PROFILE.databaseName}</span>
             </div>
+
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <span className="hide-sm">Query executed in {queryResult.executionTimeMs} ms</span>
+              <span className="hide-sm">
+                Query executed in {queryResult.executionTimeMs} ms
+              </span>
               <span>Rows: {queryResult.rows.length}</span>
             </div>
           </footer>

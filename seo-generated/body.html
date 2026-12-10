@@ -41,9 +41,17 @@
       <article><h3><a href="/princevanani/case-studies/industrial-data-logger-iot-monitoring-cosmos/">Custom Industrial Data Logger and Cosmos Monitoring: 20–30% Lower Operational Cost at ~99% Uptime</a></h3><p><strong>Higher operating cost, IoT latency → 20–30% lower cost, ~99% uptime</strong> (20–30% Cost Reduction) · Industrial IoT &amp; Reporting · Cosmos &amp; Industrial Data Logger · Arastu Systems, Jan 2023 – Oct 2024</p><p>Industrial monitoring needed to handle high-frequency IoT telemetry reliably, with operational costs and workflow latency that were too high.</p></article>
       <article><h3><a href="/princevanani/case-studies/sql-server-monitoring-automation-dmv-tool/">Automating SQL Server Monitoring and Optimization: A DMV-Based Tool That Cut Manual DB Operations by 60–70%</a></h3><p><strong>Manual database checks → Automated monitoring &amp; scheduled jobs</strong> (60–70% Less Manual Work) · DBA Automation · SQL Server production databases · Independent project, May 2026</p><p>Routine database work such as finding slow queries, checking index fragmentation and running recurring maintenance jobs was done by hand.</p></article>
     </section>
-    <section id="guides"><h2>Guides</h2><ul>
-      <li><a href="/princevanani/guides/sql-server-stored-procedure-tuning-checklist/">SQL Server Stored Procedure Tuning Checklist for Production ERP Databases</a>: Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.</li>
-    </ul></section>
+
+    <section id="guides">
+      <h2>Guides and technical playbooks</h2>
+      <ul>
+        
+          <li>
+            <strong>SQL Server Stored Procedure Tuning Checklist for Production ERP Databases</strong>: Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.
+          </li>
+      </ul>
+      <p><a href="/princevanani/guides/">Explore all guides</a></p>
+    </section>
     <section id="projects"><h2>Projects</h2><ul>
       <li><strong><a href="/princevanani/projects/easybooks-openlogic-erp/">OpenLogic ERP (EasyBooks)</a></strong> (ERP &amp; Finance, Production): A database-driven ERP that can be customized to any business logic without writing code. Powers configurable enterprise business logic, intercompany accounting and high-throughput reporting. Stack: MS SQL Server, T-SQL, ASP.NET Core / FastAPI, React.</li>
       <li><strong><a href="/princevanani/projects/sql-agent-database-monitoring-optimization/">DB Monitoring &amp; Optimization Tool (SQL Agent)</a></strong> (DBA &amp; Automation, Production): An automated DBA that monitors SQL Server, finds slow queries and applies optimizations. Reduced manual database operations by 60–70% and proactively surfaced slow queries and index fragmentation. Stack: MS SQL Server, DMVs, T-SQL, Python / Automation.</li>

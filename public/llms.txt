@@ -27,7 +27,10 @@ Prince Vanani works as SQL Developer at Axone Infotech. Alternate names: Vanani 
 - [Automating SQL Server Monitoring and Optimization: A DMV-Based Tool That Cut Manual DB Operations by 60–70%](https://princevanani.github.io/princevanani/case-studies/sql-server-monitoring-automation-dmv-tool/): Manual database checks → Automated monitoring & scheduled jobs (DBA Automation; Independent project, May 2026)
 
 ## Guides
-- [SQL Server Stored Procedure Tuning Checklist for Production ERP Databases](https://princevanani.github.io/princevanani/guides/sql-server-stored-procedure-tuning-checklist/): Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.
+Browse the technical guides and playbooks:
+https://princevanani.github.io/princevanani/guides/
+
+- SQL Server Stored Procedure Tuning Checklist for Production ERP Databases: Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.
 
 ## Projects
 - [OpenLogic ERP (EasyBooks)](https://princevanani.github.io/princevanani/projects/easybooks-openlogic-erp/): A database-driven ERP that can be customized to any business logic without writing code.

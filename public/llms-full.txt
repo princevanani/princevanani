@@ -448,7 +448,6 @@ ORDER BY ips.avg_fragmentation_in_percent DESC;
 
 ## Guides
 ### SQL Server Stored Procedure Tuning Checklist for Production ERP Databases
-URL: https://princevanani.github.io/princevanani/guides/sql-server-stored-procedure-tuning-checklist/
 Question: How do you speed up a slow SQL Server stored procedure without changing production table structures?
 Start from the actual execution plan, make predicates SARGable, remove scalar UDFs from WHERE clauses, stage large intermediate results in indexed temp tables, replace cursors with set-based logic, remove redundant subqueries, then verify the results match and re-measure. Prince Vanani used this approach to cut a nightly inventory-sync procedure from 3 hours 50 minutes to 9–18 minutes and a live query from 2.5 minutes to 300 ms.
 1. Measure a baseline: Run the procedure with realistic parameters, capture the actual execution plan and record duration and logical reads (SET STATISTICS IO, TIME ON). Without a baseline you cannot prove an improvement.

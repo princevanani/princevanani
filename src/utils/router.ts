@@ -4,7 +4,7 @@ import seoConfig from '../../seo.config.mjs';
 import { WorkspaceTab } from '../components/ObjectExplorer';
 
 export interface RouteMatch {
-  mode: 'studio' | 'recruiter';
+  mode: 'studio' | 'recruiter' | 'about';
   tab: WorkspaceTab;
   nodeId: string;
   caseId?: string;
@@ -88,7 +88,11 @@ function normalizePath(rawPath: string): string {
     path.toLowerCase().startsWith(`${base.toLowerCase()}/`)
   ) {
     path = path.slice(base.length);
-  } else if (base && base !== '/' && path.toLowerCase() === base.toLowerCase()) {
+  } else if (
+    base &&
+    base !== '/' &&
+    path.toLowerCase() === base.toLowerCase()
+  ) {
     path = '';
   }
 
@@ -118,6 +122,7 @@ export function resolveRoute(
   const cleanPath = normalizePath(pathname);
   const target = cleanHash || cleanPath;
 
+  // Root URL is the ERP Overview.
   if (!target) return null;
 
   const parts = target.split('/').filter(Boolean);
@@ -232,13 +237,23 @@ export function resolveRoute(
     };
   }
 
-  // HOME / ABOUT
+  // ABOUT PAGE
   if (
     head === 'about' ||
     head === 'experience' ||
-    head === 'impact' ||
-    head === 'home'
+    head === 'impact'
   ) {
+    if (sub) return notFound(target);
+
+    return {
+      mode: 'about',
+      tab: 'erp-home',
+      nodeId: 'mod-home',
+    };
+  }
+
+  // Explicit home alias.
+  if (head === 'home') {
     if (sub) return notFound(target);
 
     return {
