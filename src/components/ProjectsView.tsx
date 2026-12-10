@@ -396,15 +396,37 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ proj, onClose, onOpenCase
 };
 
 interface ProjectsViewProps {
-  /** Optional: open a case study by its CASE_STUDIES id (used by "Related Case Studies" links). */
+  selectedProjectId?: number;
   onOpenCaseStudy?: (caseId: string) => void;
 }
 
-export const ProjectsView: React.FC<ProjectsViewProps> = ({ onOpenCaseStudy }) => {
+export const ProjectsView: React.FC<ProjectsViewProps> = ({
+  selectedProjectId,
+  onOpenCaseStudy,
+}) => {
   const [filter, setFilter] = useState<'All' | ProjectRow['category']>('All');
   const [selected, setSelected] = useState<ProjectRow | null>(null);
 
+  const directProject = selectedProjectId
+    ? PROJECTS.find((p) => p.id === selectedProjectId)
+    : undefined;
+
   const visible = filter === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+
+  if (directProject) {
+    return (
+      <div style={{ maxWidth: 1220, margin: '0 auto', padding: 16 }}>
+        <ProjectDetail
+          proj={directProject}
+          onClose={() => {
+            window.history.pushState(null, '', `${import.meta.env.BASE_URL}projects/`);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          }}
+          onOpenCaseStudy={onOpenCaseStudy}
+        />
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: 1220, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>

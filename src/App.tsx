@@ -47,6 +47,9 @@ export function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialRoute?.tab ?? 'erp-home');
   const [selectedNodeId, setSelectedNodeId] = useState<string>(initialRoute?.nodeId ?? 'mod-home');
   const [selectedCaseId, setSelectedCaseId] = useState<string>(initialRoute?.caseId ?? CASE_STUDIES[0].id);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | undefined>(
+    initialRoute?.projectId
+  );
   const [notFoundPath, setNotFoundPath] = useState<string>(initialRoute?.requestedPath ?? '');
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
 
@@ -59,6 +62,7 @@ export function App() {
       setActiveTab(target.tab);
       setSelectedNodeId(target.nodeId);
       if (target.caseId) setSelectedCaseId(target.caseId);
+      setSelectedProjectId(target.projectId);
       if (target.requestedPath) setNotFoundPath(target.requestedPath);
       requestAnimationFrame(() => {
         const details = document.getElementById('seo-content-details') as HTMLDetailsElement | null;
@@ -291,10 +295,14 @@ export function App() {
                 )}
                 {activeTab === 'guides' && (
                   <GuidesView
-                    onOpenCaseStudy={(caseId) => handleSelectTab(`mod-${caseId}`, 'case-studies', caseId)}
+                    onOpenCaseStudy={(caseId) =>
+                      handleSelectTab(`mod-${caseId}`, 'case-studies', caseId)
+                    }
                   />
                 )}
-                {activeTab === 'projects' && <ProjectsView />}
+                {activeTab === 'projects' && (
+                  <ProjectsView selectedProjectId={selectedProjectId} />
+                )}
                 {activeTab === 'not-found' && (
                   <NotFoundView
                     requestedPath={notFoundPath}

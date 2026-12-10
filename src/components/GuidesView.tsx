@@ -3,22 +3,29 @@ import { ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
 import { CASE_STUDIES, GUIDES } from '../data/portfolioData';
 
 interface GuidesViewProps {
+  selectedGuideId?: string;
   onOpenCaseStudy: (caseId: string) => void;
 }
 
-export const GuidesView: React.FC<GuidesViewProps> = ({ onOpenCaseStudy }) => {
+export const GuidesView: React.FC<GuidesViewProps> = ({
+  selectedGuideId,
+  onOpenCaseStudy,
+}) => {
+  const visibleGuides = selectedGuideId
+    ? GUIDES.filter((guide) => guide.id === selectedGuideId)
+    : GUIDES;
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 800, color: 'var(--royal-deep)' }}>
-          Engineering Playbooks & Runbooks ({GUIDES.length})
+          Engineering Playbooks & Runbooks ({visibleGuides.length})
         </h2>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ink-secondary)' }}>
           Field-tested SQL Server & ERP engineering checklists derived from production incidents.
         </p>
       </div>
 
-      {GUIDES.map((guide) => {
+      {visibleGuides.map((guide) => {
         const relatedCases = CASE_STUDIES.filter((c) => guide.relatedCaseIds.includes(c.id));
         return (
           <div
