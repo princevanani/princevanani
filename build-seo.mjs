@@ -645,6 +645,38 @@ function guidePage(g) {
 }
 
 
+
+function guideSpaPage(g, appHtml) {
+  const headStart = '<!-- SEO:HEAD:START -->';
+  const headEnd = '<!-- SEO:HEAD:END -->';
+
+  if (!appHtml.includes(headStart) || !appHtml.includes(headEnd)) {
+    throw new Error(
+      `SEO head markers are missing. Cannot generate guide page: ${g.slug}`
+    );
+  }
+
+  const guideHead = `${headStart}
+${guidePage(g)}
+${headEnd}`;
+
+  let html = appHtml.replace(
+    /<!-- SEO:HEAD:START -->[\s\S]*?<!-- SEO:HEAD:END -->/,
+    guideHead
+  );
+
+  // Remove homepage-only crawlable content.
+  html = html.replace(
+    /<!-- SEO:BODY:START -->[\s\S]*?<!-- SEO:BODY:END -->\s*/,
+    ''
+  );
+
+  return html;
+}
+
+
+
+
 // ── Project detail pages ─────────────────────────────────────
 function projectPage(p) {
   const desc = clip(p.overview || p.summary, 155);
@@ -865,9 +897,26 @@ write(join(outDir, 'llms-full.txt'), llmsFull);
 for (const c of cases) write(join(outDir, 'case-studies', c.slug, 'index.html'), casePage(c));
 write(join(outDir, 'about', 'index.html'), aboutPage());
 
-for (const g of guides) {
-  write(join(outDir, 'guides', g.slug, 'index.html'), guidePage(g));
+
+
+if (argv.includes('--guide-spa')) {
+  if (!existsSync(indexPath)) {
+    throw new Error(`Built application HTML not found: ${indexPath}`);
+  }
+
+  const guideAppHtml = inject(readFileSync(indexPath, 'utf8'));
+
+  for (const g of guides) {
+    write(
+      join(outDir, 'guides', g.slug, 'index.html'),
+      guideSpaPage(g, guideAppHtml)
+    );
+  }
+
+  console.log(`✔ generated ${guides.length} React-based guide pages`);
 }
+
+
 
 for (const p of projects) write(join(outDir, 'projects', p.slug, 'index.html'), projectPage(p));
 write(resolve('./seo-generated/head.html'), homeHead);
