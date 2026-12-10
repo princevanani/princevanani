@@ -43,6 +43,47 @@ function getInitialRoute() {
   return resolveRoute(window.location.pathname, window.location.hash);
 }
 
+
+function getGuideIdFromLocation(
+  pathname: string,
+  hash: string
+): string | undefined {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+  let path = hash.replace(/^#\/?/, '') || pathname;
+
+  if (path.startsWith('/')) {
+    path = path.split('?')[0];
+
+    if (
+      base &&
+      base !== '/' &&
+      path.toLowerCase().startsWith(`${base.toLowerCase()}/`)
+    ) {
+      path = path.slice(base.length);
+    }
+  }
+
+  const parts = path.replace(/^\/+|\/+$/g, '').toLowerCase().split('/').filter(Boolean);
+
+  if (!['guides', 'guide', 'playbooks'].includes(parts[0] || '')) {
+    return undefined;
+  }
+
+  if (parts.length > 2) return undefined;
+
+  if (!parts[1]) return GUIDES[0]?.id;
+
+  const token = decodeURIComponent(parts[1]);
+
+  return GUIDES.find(
+    (guide) =>
+      guide.id.toLowerCase() === token ||
+      guide.slug.toLowerCase() === token
+  )?.id;
+}
+
+
 export function App() {
   const initialRoute = getInitialRoute();
 
@@ -59,6 +100,14 @@ export function App() {
   const [selectedCaseId, setSelectedCaseId] = useState<string>(
     initialRoute?.caseId ?? CASE_STUDIES[0].id
   );
+
+  const [selectedGuideId, setSelectedGuideId] = useState<string>(
+    getGuideIdFromLocation(
+      window.location.pathname,
+      window.location.hash
+    ) ?? GUIDES[0]?.id ?? ''
+  );
+
   const [selectedProjectId, setSelectedProjectId] = useState<number | undefined>(
     initialRoute?.projectId
   );
@@ -69,8 +118,27 @@ export function App() {
 
   useEffect(() => {
     const syncFromUrl = () => {
+
+      const guideId = getGuideIdFromLocation(
+        window.location.pathname,
+        window.location.hash
+      );
+
+      if (guideId) {
+        setBooting(false);
+        setMode('studio');
+        setActiveTab('guides');
+        setSelectedNodeId('mod-guides');
+        setSelectedGuideId(guideId);
+        setNotFoundPath('');
+
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
       const target = resolveRoute(window.location.pathname, window.location.hash);
       if (!target) return;
+
 
       setBooting(false);
       setMode(target.mode);
@@ -135,6 +203,24 @@ export function App() {
 
     setActiveTab(tab);
   };
+
+
+  const handleSelectGuide = (guideId: string) => {
+    const guide = GUIDES.find((item) => item.id === guideId);
+    if (!guide) return;
+
+    setSelectedGuideId(guideId);
+    setMode('studio');
+    setActiveTab('guides');
+    setSelectedNodeId('mod-guides');
+    setNotFoundPath('');
+
+    const base = import.meta.env.BASE_URL || '/';
+    const guideUrl = `${base.replace(/\/?$/, '/')}guides/${guide.slug}/`;
+
+    window.history.pushState(null, '', guideUrl);
+  };
+
 
   return (
     <div className="app-shell">
@@ -253,7 +339,16 @@ export function App() {
 
               <button
                 className={`toolbar-btn ${activeTab === 'guides' ? 'active' : ''}`}
-                onClick={() => handleSelectTab('mod-guides', 'guides')}
+                onClick={() => {
+                  setSelectedGuideId(GUIDES[0]?.id ?? '');
+                  setNotFoundPath('');
+                  handleSelectTab('mod-guides', 'guides');
+                  window.history.pushState(
+                    null,
+                    '',
+                    `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}guides/`
+                  );
+                }}
               >
                 <BookOpen size={14} /> Playbooks ({GUIDES.length})
               </button>
@@ -313,7 +408,16 @@ export function App() {
 
                 <button
                   className={`tab-item ${activeTab === 'guides' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('guides')}
+                  onClick={() => {
+                    setSelectedGuideId(GUIDES[0]?.id ?? '');
+                    setNotFoundPath('');
+                    handleSelectTab('mod-guides', 'guides');
+                    window.history.pushState(
+                      null,
+                      '',
+                      `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}guides/`
+                    );
+                  }}
                 >
                   <BookOpen size={13} /> Playbooks.md
                 </button>
@@ -355,6 +459,8 @@ export function App() {
 
                 {activeTab === 'guides' && (
                   <GuidesView
+                    selectedGuideId={selectedGuideId}
+                    onSelectGuide={handleSelectGuide}
                     onOpenCaseStudy={(caseId) =>
                       handleSelectTab(`mod-${caseId}`, 'case-studies', caseId)
                     }

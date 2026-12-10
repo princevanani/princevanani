@@ -1,5 +1,5 @@
 
-import { CASE_STUDIES, PROJECTS } from '../data/portfolioData';
+import { CASE_STUDIES, GUIDES, PROJECTS } from '../data/portfolioData';
 import seoConfig from '../../seo.config.mjs';
 import { WorkspaceTab } from '../components/ObjectExplorer';
 
@@ -9,6 +9,7 @@ export interface RouteMatch {
   nodeId: string;
   caseId?: string;
   projectId?: number;
+  guideId?: string;
   requestedPath?: string;
 }
 
@@ -197,17 +198,37 @@ export function resolveRoute(
   }
 
   // GUIDES: listing only, no individual guide routes.
+  // GUIDES
   if (
     head === 'guides' ||
     head === 'guide' ||
     head === 'playbooks'
   ) {
-    if (sub) return notFound(target);
+    if (!sub) {
+      return {
+        mode: 'studio',
+        tab: 'guides',
+        nodeId: 'mod-guides',
+        guideId: GUIDES[0]?.id,
+      };
+    }
+
+    const clean = decodeToken(sub);
+    if (!clean) return notFound(target);
+
+    const guide = GUIDES.find(
+      (g) =>
+        g.id.toLowerCase() === clean ||
+        g.slug.toLowerCase() === clean
+    );
+
+    if (!guide) return notFound(target);
 
     return {
       mode: 'studio',
       tab: 'guides',
       nodeId: 'mod-guides',
+      guideId: guide.id,
     };
   }
 

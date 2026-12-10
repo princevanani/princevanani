@@ -176,8 +176,12 @@ const guides = GUIDES.map((g) => {
     `GUIDES.${g.id}`
   );
 
+  const slug = g.slug || slugify(g.title);
+
   return {
     ...g,
+    slug,
+    url: `${SITE}/guides/${slug}/`,
     seoTitle:
       config.guides?.[g.id]?.title ||
       `${clip(g.title, 42)} | ${PROFILE.name}`,
@@ -570,53 +574,76 @@ ${siteNav('about')}
 }
 
 // ── Guide pages ──────────────────────────────────────────────
+
 function guidePage(g) {
   const desc = clip(g.summary, 155);
+
   const howto = {
-    '@type': 'HowTo', '@id': `${g.url}#howto`, name: g.title, description: g.summary,
-    step: g.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.name, text: st.detail })),
+    '@type': 'HowTo',
+    '@id': `${g.url}#howto`,
+    name: g.title,
+    description: g.summary,
+    step: g.steps.map((st, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: st.name,
+      text: st.detail,
+    })),
   };
+
   const article = {
-    '@type': 'TechArticle', '@id': `${g.url}#article`, headline: clip(g.title, 110), description: desc, url: g.url,
+    '@type': 'TechArticle',
+    '@id': `${g.url}#article`,
+    headline: clip(g.title, 110),
+    description: desc,
+    url: g.url,
     mainEntityOfPage: g.url,
     inLanguage: config.locale,
     ...(g.publishedDate ? { datePublished: g.publishedDate } : {}),
     dateModified: g.lastModified,
     proficiencyLevel: 'Expert',
-    author: { '@id': ID.person }, publisher: { '@id': ID.person }, image: ogImageUrl, isPartOf: { '@id': ID.site },
+    author: { '@id': ID.person },
+    publisher: { '@id': ID.person },
+    image: ogImageUrl,
+    isPartOf: { '@id': ID.site },
     about: ['Microsoft SQL Server', 'Stored procedure optimization'],
   };
+
   const crumbs = {
-    '@type': 'BreadcrumbList', itemListElement: [
+    '@type': 'BreadcrumbList',
+    itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: URL_HOME },
-      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${URL_HOME}#guides` },
-      { '@type': 'ListItem', position: 3, name: g.title, item: g.url },
-    ]
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Guides',
+        item: `${SITE}/guides/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: g.title,
+        item: g.url,
+      },
+    ],
   };
-  const related = cases.filter((c) => g.relatedCaseIds?.includes(c.id));
-  return pageShell({
+
+  return headTags({
     title: g.seoTitle,
     description: desc,
     canonical: g.url,
     type: 'article',
     published: g.publishedDate,
     modified: g.lastModified,
-    ld: [{ '@context': 'https://schema.org', '@graph': [personNode, websiteNode, article, howto, crumbs] }],
-    body: `${siteNav()}
-<nav class="crumbs" aria-label="Breadcrumb"><a href="${route('/')}">Home</a> › <a href="${route('/#guides')}">Guides</a> › Stored procedure tuning</nav>
-<article>
-<h1>${esc(g.title)}</h1>
-<p><em>By <a href="${route('/about/')}">${esc(PROFILE.name)}</a>, ${esc(PROFILE.title)}</em></p>
-<h2>${esc(g.question)}</h2>
-<p class="tldr"><strong>Short answer:</strong> ${esc(g.summary)}</p>
-<h2>The checklist</h2>
-<ol>
-${g.steps.map((st) => `<li><strong>${esc(st.name)}.</strong> ${esc(st.detail)}</li>`).join('\n')}
-</ol>
-${related.length ? `<h2>Worked examples</h2><ul>${related.map((c) => `<li><a href="${route(`/case-studies/${c.slug}/`)}">${esc(c.title)}</a>: ${esc(c.beforeMetric)} → ${esc(c.afterMetric)}</li>`).join('')}</ul>` : ''}
-</article>`,
+    extraLd: [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [personNode, websiteNode, article, howto, crumbs],
+      },
+    ],
   });
 }
+
 
 // ── Project detail pages ─────────────────────────────────────
 function projectPage(p) {
@@ -705,6 +732,12 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  ${guides.map((g) => `  <url>
+    <loc>${g.url}</loc>
+    <lastmod>${g.lastModified}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+  </url>`).join('\n')}
 ${cases.map((c) => `  <url>
     <loc>${c.url}</loc>
     <lastmod>${c.lastModified}</lastmod>
@@ -831,6 +864,11 @@ write(join(outDir, 'llms.txt'), llmsTxt);
 write(join(outDir, 'llms-full.txt'), llmsFull);
 for (const c of cases) write(join(outDir, 'case-studies', c.slug, 'index.html'), casePage(c));
 write(join(outDir, 'about', 'index.html'), aboutPage());
+
+for (const g of guides) {
+  write(join(outDir, 'guides', g.slug, 'index.html'), guidePage(g));
+}
+
 for (const p of projects) write(join(outDir, 'projects', p.slug, 'index.html'), projectPage(p));
 write(resolve('./seo-generated/head.html'), homeHead);
 write(resolve('./seo-generated/body.html'), homeBody);
@@ -843,7 +881,7 @@ if (existsSync(indexPath)) {
 }
 console.log(
   `✔ wrote robots.txt, sitemap.xml, llms.txt, llms-full.txt, ` +
-  `${cases.length} case-study pages, ${projects.length} project pages, ` +
-  `the About page and the Guides listing URL to ${outDir}`
+  `${cases.length} case-study pages, ${guides.length} guide pages, ` +
+  `${projects.length} project pages and the About page to ${outDir}`
 );
 console.log(`  Site URL: ${SITE}`);

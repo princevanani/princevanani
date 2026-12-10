@@ -18,6 +18,12 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+    <url>
+    <loc>https://princevanani.github.io/princevanani/guides/sp-tuning-checklist/</loc>
+    <lastmod>2026-10-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://princevanani.github.io/princevanani/case-studies/erp-inventory-sync-3h50m-to-9-minutes-sql-server/</loc>
     <lastmod>2026-10-24</lastmod>

@@ -829,7 +829,7 @@ ORDER BY ips.avg_fragmentation_in_percent DESC;`,
 export const GUIDES: Guide[] = [
   {
     id: 'guide-sp-tuning-checklist',
-    slug: 'sql-server-stored-procedure-tuning-checklist',
+    slug: 'sp-tuning-checklist',
     title: 'SQL Server Stored Procedure Tuning Checklist for Production ERP Databases',
     question: 'How do you speed up a slow SQL Server stored procedure without changing production table structures?',
     summary:
